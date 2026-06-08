@@ -1,0 +1,15 @@
+{
+  "name": "Central del Empleado — Movistar Arena",
+  "short_name": "Central Empleado",
+  "description": "Tus beneficios, recibo digital y equipo en un solo lugar.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#050D1A",
+  "theme_color": "#050D1A",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ]
+}
