@@ -152,3 +152,13 @@ test('BENEFICIOS tiene los 9 beneficios vigentes en orden, sin Medialunas, Adela
   assert.strictEqual(nombres['eventos-shows'], 'Participación en eventos y shows');
   assert.strictEqual(nombres['adelanto-haberes'], undefined);
 });
+
+test('validarBeneficios devuelve el id del primer beneficio incompleto', () => {
+  const e = estadoBase();
+  assert.strictEqual(L.validarBeneficios(e).ok, true);
+  e.beneficios.motorola = {};
+  e.beneficios.samshop = { uso: 'si' };
+  const v = L.validarBeneficios(e);
+  assert.strictEqual(v.ok, false);
+  assert.strictEqual(v.id, 'samshop');
+});

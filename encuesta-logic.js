@@ -55,7 +55,7 @@
   function validarBeneficios(estado) {
     for (const b of BENEFICIOS) {
       const v = validarBeneficio((estado.beneficios || {})[b.id], b.nombre);
-      if (!v.ok) return v;
+      if (!v.ok) return Object.assign({ id: b.id }, v);
     }
     return { ok: true };
   }

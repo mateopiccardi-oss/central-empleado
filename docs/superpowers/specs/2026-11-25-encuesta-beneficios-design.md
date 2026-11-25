@@ -64,3 +64,6 @@ Se **saca** `adelanto-haberes` (Adelanto de haberes) y se **agrega** `eventos-sh
 
 ## Cambio aprobado el 2026-11-25 (fusión de beneficios)
 Se **fusionan** `sorteo-entradas` y `eventos-shows` en uno solo: `eventos-shows`, "Participación en eventos y shows", descripción "Acceso gratis a los shows y sorteo de entradas." (ícono de estrella). Lista vigente (9), en orden: social-lunch, samshop, club-beneficios, arcor, molinos, sportclub, motorola, prepaga, eventos-shows.
+
+## Cambio aprobado el 2026-11-25 (lista vertical)
+A pedido del usuario ("de arriba para abajo al votar") el paso de beneficios vuelve a ser **una sola pantalla con los 9 beneficios en lista vertical**, en vez de uno por pantalla. Cada tarjeta lleva logo/ícono, "¿Lo usás?" y la escala 1–10 horizontal (aparece si lo usa). Un contador "Respondiste N de 9" se actualiza en vivo, y si falta alguno, la página lleva a esa tarjeta y la marca en rojo. `validarBeneficios` devuelve el `id` del primero incompleto.

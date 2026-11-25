@@ -108,10 +108,19 @@ h2.title{font-size:30px;margin-bottom:8px}
 .meter.small button span{font-size:15px;bottom:auto;top:50%;transform:translateY(-50%)}
 .meter.small button.fill{background:rgba(0,200,245,calc(.3 + var(--i) * .12))}
 .ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mid);margin-top:6px}
-.ben-count{display:flex;align-items:center;justify-content:center;gap:5px;margin:22px 0 14px}
-.ben-count i{width:6px;height:6px;border-radius:50%;background:var(--s3)}
-.ben-count i.done{background:var(--dim)}
-.ben-count i.cur{background:var(--ice);width:18px;border-radius:3px}
+.bcard{border:1px solid var(--b1);background:var(--s2);border-radius:var(--rsm);padding:16px;margin-bottom:12px;scroll-margin-top:16px}
+.bcard.ok{border-color:rgba(0,200,245,.4)}
+.bcard.bad{border-color:rgba(255,84,112,.7)}
+.bcard .ben-head{margin-bottom:14px}
+.bcard .tile{width:68px;height:52px;padding:7px}
+.bcard .ben-name{font-size:23px}
+.bcard .seg3{margin-bottom:0;gap:6px}
+.bcard .seg3 button{min-height:46px;background:var(--s1)}
+.bcard .score{margin-top:16px}
+.bcard .readout{min-height:46px;margin-bottom:8px}
+.bcard .readout .num{font-size:46px}
+.bcard .meter button{height:48px}
+.respondidos{font-size:14px;color:var(--mid);margin:0 0 14px}
 
 /* favoritos */
 .favs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
@@ -171,14 +180,16 @@ h2.title{font-size:30px;margin-bottom:8px}
       <p class="note">Usamos tu mail para que cada persona responda una vez. Si querés cambiar tus respuestas, volvé a completar la encuesta con el mismo mail.</p>
     </section>
 
-    <!-- 2: un beneficio por pantalla -->
+    <!-- 2: todos los beneficios, de arriba para abajo -->
     <section class="step" id="step-2">
-      <div id="ben-box"></div>
-      <div class="ben-count" id="ben-count" aria-hidden="true"></div>
+      <h2 class="title">Tus beneficios</h2>
+      <p class="lead">Para cada uno, contanos si lo usás y calificalo del 1 al 10.</p>
+      <p class="respondidos" id="respondidos" aria-live="polite"></p>
+      <div id="ben-list"></div>
       <div class="alert" id="err-2" role="alert"></div>
       <div class="nav">
-        <button class="btn btn-ghost" id="ben-prev">Anterior</button>
-        <button class="btn btn-primary" id="ben-next">Siguiente</button>
+        <button class="btn btn-ghost" data-volver="1">Volver</button>
+        <button class="btn btn-primary" id="ben-next">Continuar</button>
       </div>
     </section>
 
@@ -272,7 +283,6 @@ const estado = {
   prescindible: '',
   comentarios: '',
 };
-let idx = 0; // beneficio que se muestra en el paso 2
 
 const $ = id => document.getElementById(id);
 const ICONOS = {
@@ -296,7 +306,7 @@ function showStep(n) {
 function showErr(id, msg) { const el = $(id); el.textContent = msg; el.classList.add('show'); }
 function clearErr(id) { $(id).classList.remove('show'); }
 
-/* ── Paso 2: un beneficio por pantalla ── */
+/* ── Paso 2: todos los beneficios en una lista ── */
 function paintMeter(meter, n) {
   meter.querySelectorAll('button').forEach(btn => {
     const v = Number(btn.dataset.n);
@@ -305,59 +315,72 @@ function paintMeter(meter, n) {
     btn.setAttribute('aria-checked', v === n);
   });
 }
-function renderBeneficio() {
-  const b = L.BENEFICIOS[idx];
-  const r = estado.beneficios[b.id];
-  const usos = [['si', 'Sí'], ['a_veces', 'A veces'], ['no', 'No']];
-  $('ben-box').innerHTML = `
-    <div class="ben-head">${tile(b.id)}<div><h2 class="ben-name">${b.nombre}</h2><p class="ben-desc">${META[b.id].desc}</p></div></div>
-    <div class="q" id="q-uso">¿Lo usás?</div>
-    <div class="seg3" role="radiogroup" aria-labelledby="q-uso">${usos.map(([v, t]) =>
-      `<button type="button" role="radio" data-uso="${v}" aria-checked="${r.uso === v}">${t}</button>`).join('')}</div>
-    <div class="score" id="score" ${r.uso && r.uso !== 'no' ? '' : 'hidden'}>
-      <div class="q" id="q-nota">¿Cómo lo calificás?</div>
-      <div class="readout"><span class="num" id="num">–</span><span class="word" id="word">Tocá un número del 1 al 10</span></div>
-      <div class="meter" id="meter" role="radiogroup" aria-labelledby="q-nota">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n =>
-        `<button type="button" role="radio" data-n="${n}" style="--i:${n}" aria-label="${n} de 10"><span>${n}</span></button>`).join('')}</div>
-      <div class="ends"><span>Muy malo</span><span>Excelente</span></div>
-    </div>`;
-  const score = $('score'), meter = $('meter');
-  const setNota = n => {
-    $('num').textContent = n || '–';
-    $('num').classList.toggle('set', !!n);
-    $('word').textContent = n ? PALABRAS[n] : 'Tocá un número del 1 al 10';
-    paintMeter(meter, n || 0);
-  };
-  setNota(r.calificacion);
-  $('ben-box').querySelectorAll('[data-uso]').forEach(btn => btn.addEventListener('click', () => {
-    r.uso = btn.dataset.uso;
-    $('ben-box').querySelectorAll('[data-uso]').forEach(x => x.setAttribute('aria-checked', x === btn));
-    score.hidden = r.uso === 'no';
-    if (r.uso === 'no') { delete r.calificacion; setNota(0); }
-    clearErr('err-2');
-  }));
-  meter.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
-    r.calificacion = Number(btn.dataset.n);
-    setNota(r.calificacion);
-    clearErr('err-2');
-  }));
-  $('ben-count').innerHTML = L.BENEFICIOS.map((_, i) =>
-    `<i class="${i === idx ? 'cur' : (estado.beneficios[L.BENEFICIOS[i].id].uso ? 'done' : '')}"></i>`).join('');
-  $('ben-next').textContent = idx === L.BENEFICIOS.length - 1 ? 'Continuar' : 'Siguiente';
-  $('ben-prev').textContent = idx === 0 ? 'Volver' : 'Anterior';
+const completo = r => L.validarBeneficio(r, '').ok;
+function actualizarRespondidos() {
+  const n = L.BENEFICIOS.filter(b => completo(estado.beneficios[b.id])).length;
+  $('respondidos').textContent = 'Respondiste ' + n + ' de ' + L.BENEFICIOS.length;
 }
-$('ben-prev').addEventListener('click', () => {
-  clearErr('err-2');
-  if (idx === 0) { showStep(1); return; }
-  idx--; renderBeneficio();
-});
+function renderBeneficios() {
+  const lista = $('ben-list');
+  lista.innerHTML = '';
+  const usos = [['si', 'Sí'], ['a_veces', 'A veces'], ['no', 'No']];
+  L.BENEFICIOS.forEach(b => {
+    const r = estado.beneficios[b.id];
+    const card = document.createElement('article');
+    card.className = 'bcard';
+    card.id = 'bc-' + b.id;
+    card.innerHTML = `
+      <div class="ben-head">${tile(b.id)}<div><h3 class="ben-name">${b.nombre}</h3><p class="ben-desc">${META[b.id].desc}</p></div></div>
+      <div class="seg3" role="radiogroup" aria-label="¿Usás ${b.nombre}?">${usos.map(([v, t]) =>
+        `<button type="button" role="radio" data-uso="${v}" aria-checked="${r.uso === v}">${t}</button>`).join('')}</div>
+      <div class="score" hidden>
+        <div class="readout"><span class="num">–</span><span class="word">Tocá un número del 1 al 10</span></div>
+        <div class="meter" role="radiogroup" aria-label="Calificación de ${b.nombre}, de 1 a 10">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n =>
+          `<button type="button" role="radio" data-n="${n}" style="--i:${n}" aria-label="${n} de 10"><span>${n}</span></button>`).join('')}</div>
+        <div class="ends"><span>Muy malo</span><span>Excelente</span></div>
+      </div>`;
+    const score = card.querySelector('.score'), meter = card.querySelector('.meter');
+    const num = card.querySelector('.num'), word = card.querySelector('.word');
+    const refrescar = () => {
+      const n = r.calificacion || 0;
+      num.textContent = n || '–';
+      num.classList.toggle('set', !!n);
+      word.textContent = n ? PALABRAS[n] : 'Tocá un número del 1 al 10';
+      paintMeter(meter, n);
+      score.hidden = !r.uso || r.uso === 'no';
+      const ok = completo(r);
+      card.classList.toggle('ok', ok);
+      if (ok) card.classList.remove('bad');
+      actualizarRespondidos();
+    };
+    card.querySelectorAll('[data-uso]').forEach(btn => btn.addEventListener('click', () => {
+      r.uso = btn.dataset.uso;
+      if (r.uso === 'no') delete r.calificacion;
+      card.querySelectorAll('[data-uso]').forEach(x => x.setAttribute('aria-checked', x === btn));
+      clearErr('err-2');
+      refrescar();
+    }));
+    meter.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+      r.calificacion = Number(btn.dataset.n);
+      clearErr('err-2');
+      refrescar();
+    }));
+    lista.appendChild(card);
+    refrescar();
+  });
+}
 $('ben-next').addEventListener('click', () => {
   clearErr('err-2');
-  const b = L.BENEFICIOS[idx];
-  const v = L.validarBeneficio(estado.beneficios[b.id], b.nombre);
-  if (!v.ok) { showErr('err-2', v.error); return; }
-  if (idx === L.BENEFICIOS.length - 1) { renderFavoritos(); showStep(3); return; }
-  idx++; renderBeneficio(); window.scrollTo({ top: 0 });
+  const v = L.validarBeneficios(estado);
+  if (!v.ok) {
+    showErr('err-2', v.error);
+    const card = $('bc-' + v.id);
+    card.classList.add('bad');
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  renderFavoritos();
+  showStep(3);
 });
 
 /* ── Paso 3: favoritos ── */
@@ -421,7 +444,6 @@ $('btn-1').addEventListener('click', () => {
   clearErr('err-1');
   if (!L.mailValido($('input-mail').value)) { showErr('err-1', 'Usá tu mail @movistararena.com.ar.'); return; }
   estado.mail = $('input-mail').value;
-  renderBeneficio();
   showStep(2);
 });
 $('input-mail').addEventListener('keydown', e => { if (e.key === 'Enter') $('btn-1').click(); });
@@ -463,6 +485,7 @@ async function enviar() {
   }
 }
 
+renderBeneficios();
 renderConocimiento();
 </script>
 </body>
