@@ -70,3 +70,6 @@ A pedido del usuario ("de arriba para abajo al votar") el paso de beneficios vue
 
 ## Cambio aprobado el 2026-11-25 (último paso: opinión)
 El paso 5 se titula **"Queremos conocer tu opinión"** y junta tres preguntas abiertas y opcionales (máx. 1000 caracteres): `agregar` ("¿Qué beneficio te gustaría que agreguemos?"), `sacar` ("¿Cuál sacarías?") y `modificar` ("¿Cuál modificarías y cómo?"). Reemplazan a las categorías, la propuesta, el "prescindible" y los comentarios, que se eliminaron. Columnas finales de la hoja: `…, favoritos, agregar, sacar, modificar`.
+
+## Cambio (2026-11-25): el script no depende de una Sheet previa
+El usuario creó solo el proyecto de Apps Script (sin Sheet). Como el script usaba la hoja activa, habría fallado. Ahora `obtenerSpreadsheet_()` crea la Sheet "Encuesta de beneficios - respuestas" la primera vez, guarda su id en las propiedades del script (`SHEET_ID`) y la reabre en cada envío; la hoja se llama "Respuestas". La función `urlDeLaSheet()` se ejecuta a mano desde el editor para autorizar permisos y ver el link. Una hoja "Respuestas" vacía recibe los encabezados antes de la primera fila.

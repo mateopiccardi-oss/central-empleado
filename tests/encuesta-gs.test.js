@@ -5,11 +5,15 @@ const path = require('node:path');
 const vm = require('node:vm');
 const L = require('../encuesta-logic.js');
 
-// Carga encuesta.gs con una planilla simulada en memoria.
-function cargar() {
+// Carga encuesta.gs con una Sheet simulada en memoria. El script NO esta atado a una Sheet:
+// la crea la primera vez y guarda su id en las propiedades del script.
+function cargar({ idPrevio = false, nombreHoja = 'Hoja 1' } = {}) {
   const filas = []; // filas[0] = encabezados
   const eventos = [];
   const sheet = {
+    nombre: nombreHoja,
+    getName() { return this.nombre; },
+    setName(n) { this.nombre = n; },
     getLastRow: () => filas.length,
     appendRow: r => { filas.push(r.slice()); },
     getRange: (row, col, nrows, ncols) => ({
@@ -17,25 +21,38 @@ function cargar() {
       setValues: v => { filas[row - 1] = v[0].slice(); },
     }),
   };
-  let hojaCreada = false;
   const ss = {
-    getSheetByName: () => (hojaCreada ? sheet : null),
-    insertSheet: () => { hojaCreada = true; return sheet; },
+    getId: () => 'ID1',
+    getUrl: () => 'https://docs.google.com/spreadsheets/d/ID1/edit',
+    getSheets: () => [sheet],
+    getSheetByName: n => (sheet.nombre === n ? sheet : null),
+    insertSheet: n => { sheet.nombre = n; return sheet; },
   };
+  const props = idPrevio ? { SHEET_ID: 'ID1' } : {};
+  const cont = { creadas: 0, abiertas: 0 };
   const ctx = {
-    SpreadsheetApp: { getActiveSpreadsheet: () => ss, flush: () => { eventos.push('flush'); } },
+    SpreadsheetApp: {
+      create: () => { cont.creadas++; return ss; },
+      openById: id => { assert.strictEqual(id, 'ID1'); cont.abiertas++; return ss; },
+      flush: () => { eventos.push('flush'); },
+    },
+    PropertiesService: { getScriptProperties: () => ({
+      getProperty: k => (k in props ? props[k] : null),
+      setProperty: (k, v) => { props[k] = v; },
+    }) },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() { eventos.push('release'); } }) },
     ContentService: {
       MimeType: { JSON: 'json' },
       createTextOutput: t => ({ texto: t, setMimeType() { return this; } }),
     },
+    Logger: { log() {} },
     console,
   };
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'apps_script', 'encuesta.gs'), 'utf8'), ctx);
   const enviar = payload => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify(payload) } }).texto);
   const abrir = () => JSON.parse(ctx.doGet().texto);
-  return { filas, enviar, eventos, abrir };
+  return { filas, enviar, eventos, abrir, cont, props, ctx, sheet };
 }
 
 const payloadBase = (extra = {}) => ({
@@ -181,4 +198,43 @@ test('rechaza una respuesta a la que le falta un beneficio nuevo', () => {
   delete p.beneficios['eventos-shows'];
   assert.strictEqual(enviar(p).ok, false);
   assert.strictEqual(filas.length, 0);
+});
+
+test('sin Sheet previa: crea una sola, la renombra Respuestas y recuerda su id', () => {
+  const { filas, enviar, cont, props, sheet } = cargar();
+  assert.deepStrictEqual(enviar(payloadBase()), { ok: true });
+  assert.strictEqual(cont.creadas, 1);
+  assert.strictEqual(props.SHEET_ID, 'ID1');
+  assert.strictEqual(sheet.nombre, 'Respuestas');
+  assert.strictEqual(filas[0][0], 'fecha');
+});
+
+test('el segundo envio reusa la Sheet guardada y no crea otra', () => {
+  const { enviar, cont } = cargar();
+  enviar(payloadBase());
+  enviar(payloadBase({ mail: 'luis@movistararena.com.ar' }));
+  assert.strictEqual(cont.creadas, 1);
+  assert.ok(cont.abiertas >= 1);
+});
+
+test('con la Sheet ya guardada no crea ninguna', () => {
+  const { enviar, cont } = cargar({ idPrevio: true, nombreHoja: 'Respuestas' });
+  enviar(payloadBase());
+  assert.strictEqual(cont.creadas, 0);
+});
+
+test('una hoja Respuestas vacia recibe los encabezados antes de la primera respuesta', () => {
+  const { filas, enviar } = cargar({ idPrevio: true, nombreHoja: 'Respuestas' });
+  enviar(payloadBase());
+  assert.strictEqual(filas.length, 2);
+  assert.strictEqual(filas[0][1], 'mail');
+});
+
+test('urlDeLaSheet crea la Sheet con encabezados y devuelve su link', () => {
+  const { filas, ctx, cont } = cargar();
+  const url = ctx.urlDeLaSheet();
+  assert.strictEqual(url, 'https://docs.google.com/spreadsheets/d/ID1/edit');
+  assert.strictEqual(cont.creadas, 1);
+  assert.strictEqual(filas.length, 1);
+  assert.strictEqual(filas[0][0], 'fecha');
 });

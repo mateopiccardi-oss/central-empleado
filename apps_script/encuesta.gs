@@ -1,11 +1,14 @@
 // Apps Script de la encuesta de beneficios.
-// Se pega en Extensiones > Apps Script de la Google Sheet que guarda las respuestas
-// y se despliega como aplicación web.
+// Es un proyecto independiente (no hace falta crear una Sheet): la primera vez que llega
+// una respuesta, el script crea la Sheet "Encuesta de beneficios - respuestas" en el Drive
+// de quien lo despliega y guarda su id. Para ver el link de esa Sheet, ejecutar a mano
+// la función urlDeLaSheet desde el editor.
 
 var BENEFICIO_IDS = ['social-lunch', 'samshop', 'club-beneficios', 'arcor', 'molinos', 'sportclub', 'motorola', 'prepaga', 'eventos-shows'];
 var CONOCIMIENTO_IDS = ['conoce', 'claridad', 'proceso'];
 var USOS = ['si', 'a_veces', 'no'];
 var HOJA = 'Respuestas';
+var PROP_SHEET_ID = 'SHEET_ID';
 var MAIL_RE = /^[^@\s]+@movistararena\.com\.ar$/;
 
 function encabezados_() {
@@ -26,14 +29,39 @@ function sanitizar_(texto) {
   return /^[=+\-@]/.test(s) ? "'" + s : s;
 }
 
+// Abre la Sheet guardada; si todavía no existe, la crea y guarda su id.
+function obtenerSpreadsheet_() {
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty(PROP_SHEET_ID);
+  if (id) return SpreadsheetApp.openById(id);
+  var ss = SpreadsheetApp.create('Encuesta de beneficios - respuestas');
+  props.setProperty(PROP_SHEET_ID, ss.getId());
+  return ss;
+}
+
 function asegurarHoja_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = obtenerSpreadsheet_();
   var hoja = ss.getSheetByName(HOJA);
   if (!hoja) {
-    hoja = ss.insertSheet(HOJA);
-    hoja.appendRow(encabezados_());
+    var hojas = ss.getSheets();
+    // Sheet recién creada: aprovechar su hoja por defecto en vez de dejar una vacía.
+    if (hojas.length === 1 && hojas[0].getLastRow() === 0) {
+      hoja = hojas[0];
+      hoja.setName(HOJA);
+    } else {
+      hoja = ss.insertSheet(HOJA);
+    }
   }
+  if (hoja.getLastRow() === 0) hoja.appendRow(encabezados_());
   return hoja;
+}
+
+// Ejecutar a mano desde el editor: autoriza el script, deja la Sheet lista y muestra su link.
+function urlDeLaSheet() {
+  asegurarHoja_();
+  var url = obtenerSpreadsheet_().getUrl();
+  Logger.log(url);
+  return url;
 }
 
 // Deja solo ids conocidos, sin repetidos, en el orden recibido.
