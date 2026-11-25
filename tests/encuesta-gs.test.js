@@ -238,3 +238,9 @@ test('urlDeLaSheet crea la Sheet con encabezados y devuelve su link', () => {
   assert.strictEqual(filas.length, 1);
   assert.strictEqual(filas[0][0], 'fecha');
 });
+
+test('doGet informa la version del script para poder verificar que esta publicada la correcta', () => {
+  const { abrir } = cargar();
+  const r = abrir();
+  assert.match(r.version, /^\d{4}-\d{2}-\d{2}-/);
+});
