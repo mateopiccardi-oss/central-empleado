@@ -58,3 +58,6 @@ Rediseño a pedido del usuario, con la identidad de la Central (fondo `#050D1A`,
 
 ## Cambio aprobado el 2026-11-25 (lista de beneficios)
 Tras repasar los beneficios uno por uno con el usuario: se mantienen Social Lunch, Samshop, Club de Beneficios, Arcor en Casa, Tienda Molinos, SportClub y Motorola; se **saca Las Medialunas del Abuelo**; se **agregan** `prepaga` (Prepaga médica), `adelanto-haberes` (Adelanto de haberes) y `sorteo-entradas` (Sorteo de entradas), al final y en ese orden. Son 10 beneficios. Los tres nuevos no tienen logo: llevan un ícono sobre el recuadro blanco. Las descripciones de los nuevos son propuesta de Claude, pendientes de revisión del usuario.
+
+## Cambio aprobado el 2026-11-25 (lista de beneficios, segunda ronda)
+Se **saca** `adelanto-haberes` (Adelanto de haberes) y se **agrega** `eventos-shows` ("Participación en eventos y shows", descripción: "Acceso gratis a los shows.") al final. Lista vigente (10), en orden: social-lunch, samshop, club-beneficios, arcor, molinos, sportclub, motorola, prepaga, sorteo-entradas, eventos-shows. Este beneficio lleva un ícono de estrella (sin logo).

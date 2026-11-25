@@ -181,7 +181,7 @@ test('las columnas de beneficios del script siguen la misma lista que la logica 
 test('rechaza una respuesta a la que le falta un beneficio nuevo', () => {
   const { filas, enviar } = cargar();
   const p = payloadBase();
-  delete p.beneficios['sorteo-entradas'];
+  delete p.beneficios['eventos-shows'];
   assert.strictEqual(enviar(p).ok, false);
   assert.strictEqual(filas.length, 0);
 });

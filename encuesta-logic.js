@@ -8,8 +8,8 @@
     { id: 'sportclub', nombre: 'SportClub' },
     { id: 'motorola', nombre: 'Motorola' },
     { id: 'prepaga', nombre: 'Prepaga médica' },
-    { id: 'adelanto-haberes', nombre: 'Adelanto de haberes' },
     { id: 'sorteo-entradas', nombre: 'Sorteo de entradas' },
+    { id: 'eventos-shows', nombre: 'Participación en eventos y shows' },
   ];
 
   const CATEGORIAS = [
