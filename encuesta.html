@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Encuesta de beneficios — Movistar Arena</title>
+<meta name="theme-color" content="#0F1520">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0F1520;--bg2:#162030;--bg3:#1A2840;
+  --line:rgba(255,255,255,0.08);--line2:rgba(255,255,255,0.15);
+  --white:#F4F7FF;--gray1:#C8D4E8;--gray2:#7A8FAD;--gray3:#3D506B;
+  --ice:#00D4FF;--ice2:#60E8FF;--ice-bg:rgba(0,212,255,0.07);
+  --green:#00F0A0;--green-bg:rgba(0,240,160,0.08);
+  --amber:#FFB020;--red:#FF3D5A;--red-bg:rgba(255,61,90,0.08);
+  --r:10px;--r-sm:6px;
+  --fd:'Barlow Condensed',sans-serif;
+  --fb:'Barlow',sans-serif;
+}
+body{
+  background:var(--bg);
+  background-image:radial-gradient(ellipse at 30% 20%,rgba(0,80,180,0.1) 0%,transparent 55%),radial-gradient(ellipse at 70% 80%,rgba(0,180,100,0.06) 0%,transparent 50%);
+  color:var(--white);font-family:var(--fb);font-size:15px;
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:flex-start;padding:24px 16px;
+}
+.wrap{width:100%;max-width:480px;animation:fadeIn .4s ease both}
+.brand{text-align:center;margin-bottom:24px;font-family:var(--fd);font-size:20px;font-weight:700;letter-spacing:3px;color:var(--white)}
+.card{
+  background:rgba(22,32,48,0.92);border:1px solid rgba(255,255,255,0.1);
+  border-radius:var(--r);padding:26px 22px 22px;position:relative;overflow:hidden;
+  box-shadow:0 20px 60px rgba(0,0,0,0.3);
+}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--ice),transparent 60%);opacity:.35}
+.progress{display:flex;gap:6px;margin-bottom:18px}
+.progress i{flex:1;height:3px;border-radius:2px;background:var(--line2);transition:background .2s}
+.progress i.on{background:var(--ice)}
+.step{display:none}.step.on{display:block;animation:fadeUp .3s ease both}
+.step-label{font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--ice);margin-bottom:6px}
+.step-title{font-family:var(--fd);font-size:26px;font-weight:700;text-transform:uppercase;margin-bottom:6px}
+.step-sub{font-size:13px;color:var(--gray2);line-height:1.5;margin-bottom:16px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gray2);margin-bottom:5px}
+.field input,.field textarea{
+  width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--line2);border-radius:var(--r-sm);
+  color:var(--white);font-family:var(--fb);font-size:16px;padding:11px 14px;outline:none;
+}
+.field textarea{min-height:110px;resize:vertical}
+.field input:focus,.field textarea:focus{border-color:var(--ice);background:rgba(0,212,255,0.04)}
+.btn{
+  display:flex;align-items:center;justify-content:center;width:100%;padding:13px;border-radius:var(--r-sm);cursor:pointer;
+  font-family:var(--fb);font-size:15px;font-weight:600;border:none;
+}
+.btn-primary{background:var(--ice);color:var(--bg);box-shadow:0 0 24px rgba(0,212,255,0.25)}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.btn-outline{background:transparent;color:var(--gray2);border:1px solid var(--line2);margin-top:8px}
+.alert{display:none;padding:10px 13px;border-radius:var(--r-sm);font-size:13px;margin-bottom:12px;line-height:1.5;background:var(--red-bg);border:1px solid rgba(255,61,90,0.25);color:var(--red)}
+.alert.show{display:block}
+
+/* tarjeta de beneficio */
+.ben{border:1px solid var(--line);background:rgba(255,255,255,0.02);border-radius:var(--r-sm);padding:12px 14px;margin-bottom:10px}
+.ben-name{font-family:var(--fd);font-size:20px;font-weight:700;text-transform:uppercase;margin-bottom:8px}
+.uso{display:flex;gap:6px;margin-bottom:8px}
+.uso label{flex:1;text-align:center;cursor:pointer}
+.uso input{position:absolute;opacity:0;pointer-events:none}
+.uso span{display:block;padding:9px 4px;border:1px solid var(--line2);border-radius:var(--r-sm);font-size:13px;color:var(--gray1)}
+.uso input:checked+span{border-color:var(--ice);background:var(--ice-bg);color:var(--ice2);font-weight:600}
+.uso input:focus-visible+span{outline:2px solid var(--ice2);outline-offset:2px}
+.stars{display:none;gap:2px}
+.stars.show{display:flex}
+.stars button{background:none;border:none;cursor:pointer;font-size:30px;line-height:1;padding:2px 4px;color:var(--gray3)}
+.stars button.on{color:var(--amber)}
+.stars button:focus-visible{outline:2px solid var(--ice2);border-radius:4px}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{
+  padding:10px 14px;border:1px solid var(--line2);border-radius:999px;background:transparent;
+  color:var(--gray1);font-family:var(--fb);font-size:14px;cursor:pointer;
+}
+.chip.on{border-color:var(--ice);background:var(--ice-bg);color:var(--ice2);font-weight:600}
+.counter{font-size:12px;color:var(--gray2);margin-bottom:16px}
+
+.success-wrap{text-align:center;padding:12px 0}
+.success-ic{width:70px;height:70px;border-radius:50%;background:var(--green-bg);border:1px solid rgba(0,240,160,0.3);display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 18px;color:var(--green)}
+.success-title{font-family:var(--fd);font-size:34px;font-weight:700;color:var(--green);text-transform:uppercase;margin-bottom:6px}
+.success-msg{font-size:14px;color:var(--gray2);line-height:1.6}
+.footer{text-align:center;margin-top:18px;font-size:11px;color:var(--gray2)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">MOVISTAR ARENA</div>
+  <div class="card">
+    <div class="progress" id="progress"><i class="on"></i><i></i><i></i><i></i></div>
+
+    <div class="step on" id="step-1">
+      <div class="step-label">Encuesta de beneficios</div>
+      <div class="step-title">Ingresá tu mail</div>
+      <div class="step-sub">Tus respuestas nos ayudan a mejorar los beneficios. Tarda unos 3 minutos.</div>
+      <div class="alert" id="err-1" role="alert"></div>
+      <div class="field">
+        <label for="input-mail">Mail corporativo</label>
+        <input type="email" id="input-mail" placeholder="tunombre@movistararena.com.ar" autocomplete="email" inputmode="email">
+      </div>
+      <button class="btn btn-primary" id="btn-1">Continuar</button>
+    </div>
+
+    <div class="step" id="step-2">
+      <div class="step-label">Paso 2 de 4</div>
+      <div class="step-title">Tus beneficios</div>
+      <div class="step-sub">Contanos si usás cada uno y cómo lo calificás.</div>
+      <div id="lista-beneficios"></div>
+      <div class="alert" id="err-2" role="alert"></div>
+      <button class="btn btn-primary" id="btn-2">Continuar</button>
+      <button class="btn btn-outline" data-volver="1">Volver</button>
+    </div>
+
+    <div class="step" id="step-3">
+      <div class="step-label">Paso 3 de 4</div>
+      <div class="step-title">Tus favoritos</div>
+      <div class="step-sub">Elegí hasta 3 beneficios que más valorás.</div>
+      <div class="chips" id="chips-favoritos"></div>
+      <div class="counter" id="contador-favoritos">0/3 elegidos</div>
+      <button class="btn btn-primary" id="btn-3">Continuar</button>
+      <button class="btn btn-outline" data-volver="2">Volver</button>
+    </div>
+
+    <div class="step" id="step-4">
+      <div class="step-label">Paso 4 de 4</div>
+      <div class="step-title">¿Qué te gustaría tener?</div>
+      <div class="step-sub">Proponé beneficios nuevos. Todo es opcional.</div>
+      <div class="chips" id="chips-categorias"></div>
+      <div class="field">
+        <label for="input-propuesta">Tu propuesta</label>
+        <textarea id="input-propuesta" maxlength="1000" placeholder="Por ejemplo: descuentos en una cadena de farmacias…"></textarea>
+      </div>
+      <div class="alert" id="err-4" role="alert"></div>
+      <button class="btn btn-primary" id="btn-4">Enviar encuesta</button>
+      <button class="btn btn-outline" data-volver="3">Volver</button>
+    </div>
+
+    <div class="step" id="step-5">
+      <div class="success-wrap">
+        <div class="success-ic">✓</div>
+        <div class="success-title">¡Gracias!</div>
+        <div class="success-msg">Recibimos tus respuestas.<br>Si querés cambiarlas, volvé a completar la encuesta con el mismo mail.</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">Movistar Arena · Recursos Humanos</div>
+</div>
+
+<script src="encuesta-logic.js"></script>
+<script>
+const SCRIPT_URL = "PEGAR_URL_DEL_SCRIPT_AQUI";
+const L = window.EncuestaLogic;
+
+const estado = {
+  mail: '',
+  beneficios: Object.fromEntries(L.BENEFICIOS.map(b => [b.id, {}])),
+  favoritos: [],
+  categorias: [],
+  propuesta: '',
+};
+
+const $ = id => document.getElementById(id);
+
+function showStep(n) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('on'));
+  $('step-' + n).classList.add('on');
+  document.querySelectorAll('#progress i').forEach((el, i) => el.classList.toggle('on', i < Math.min(n, 4)));
+  window.scrollTo({ top: 0 });
+}
+function showErr(id, msg) {
+  const el = $(id);
+  el.textContent = msg;
+  el.classList.add('show');
+}
+function clearErr(id) { $(id).classList.remove('show'); }
+
+// ── Paso 2: tarjetas de beneficios ──
+function renderBeneficios() {
+  const cont = $('lista-beneficios');
+  cont.innerHTML = '';
+  L.BENEFICIOS.forEach(b => {
+    const card = document.createElement('div');
+    card.className = 'ben';
+    const usoOpts = [['si', 'Sí'], ['a_veces', 'A veces'], ['no', 'No']].map(([v, t]) =>
+      `<label><input type="radio" name="uso-${b.id}" value="${v}"><span>${t}</span></label>`).join('');
+    const stars = [1, 2, 3, 4, 5].map(n =>
+      `<button type="button" data-n="${n}" aria-label="${n} de 5">★</button>`).join('');
+    card.innerHTML = `<div class="ben-name">${b.nombre}</div>
+      <div class="uso" role="radiogroup" aria-label="¿Usás ${b.nombre}?">${usoOpts}</div>
+      <div class="stars" aria-label="Calificación de ${b.nombre}">${stars}</div>`;
+    const starsEl = card.querySelector('.stars');
+    card.querySelectorAll('input[type=radio]').forEach(r => r.addEventListener('change', () => {
+      estado.beneficios[b.id].uso = r.value;
+      starsEl.classList.toggle('show', r.value !== 'no');
+      if (r.value === 'no') { delete estado.beneficios[b.id].estrellas; paintStars(starsEl, 0); }
+    }));
+    starsEl.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+      const n = Number(btn.dataset.n);
+      estado.beneficios[b.id].estrellas = n;
+      paintStars(starsEl, n);
+    }));
+    cont.appendChild(card);
+  });
+}
+function paintStars(starsEl, n) {
+  starsEl.querySelectorAll('button').forEach(btn => btn.classList.toggle('on', Number(btn.dataset.n) <= n));
+}
+
+// ── Paso 3: favoritos ──
+function renderFavoritos() {
+  const cont = $('chips-favoritos');
+  cont.innerHTML = '';
+  L.BENEFICIOS.forEach(b => {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'chip' + (estado.favoritos.includes(b.id) ? ' on' : '');
+    chip.textContent = b.nombre;
+    chip.setAttribute('aria-pressed', estado.favoritos.includes(b.id));
+    chip.addEventListener('click', () => {
+      estado.favoritos = L.toggleFavorito(estado.favoritos, b.id);
+      renderFavoritos();
+    });
+    cont.appendChild(chip);
+  });
+  $('contador-favoritos').textContent = estado.favoritos.length + '/3 elegidos';
+}
+
+// ── Paso 4: categorías ──
+function renderCategorias() {
+  const cont = $('chips-categorias');
+  cont.innerHTML = '';
+  L.CATEGORIAS.forEach(c => {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    const on = estado.categorias.includes(c.id);
+    chip.className = 'chip' + (on ? ' on' : '');
+    chip.textContent = c.nombre;
+    chip.setAttribute('aria-pressed', on);
+    chip.addEventListener('click', () => {
+      estado.categorias = on ? estado.categorias.filter(x => x !== c.id) : estado.categorias.concat(c.id);
+      renderCategorias();
+    });
+    cont.appendChild(chip);
+  });
+}
+
+// ── Navegación ──
+$('btn-1').addEventListener('click', () => {
+  clearErr('err-1');
+  const mail = $('input-mail').value;
+  if (!L.mailValido(mail)) { showErr('err-1', 'Usá tu mail @movistararena.com.ar.'); return; }
+  estado.mail = mail;
+  showStep(2);
+});
+$('input-mail').addEventListener('keydown', e => { if (e.key === 'Enter') $('btn-1').click(); });
+
+$('btn-2').addEventListener('click', () => {
+  clearErr('err-2');
+  const v = L.validarEstado(estado);
+  if (!v.ok) { showErr('err-2', v.error); return; }
+  renderFavoritos();
+  showStep(3);
+});
+$('btn-3').addEventListener('click', () => { renderCategorias(); showStep(4); });
+
+$('btn-4').addEventListener('click', enviar);
+document.querySelectorAll('[data-volver]').forEach(b =>
+  b.addEventListener('click', () => showStep(Number(b.dataset.volver))));
+
+async function enviar() {
+  clearErr('err-4');
+  estado.propuesta = $('input-propuesta').value;
+  const v = L.validarEstado(estado);
+  if (!v.ok) { showErr('err-4', v.error); return; }
+  const btn = $('btn-4');
+  btn.disabled = true;
+  btn.textContent = 'Enviando…';
+  try {
+    const r = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(L.construirPayload(estado)) });
+    const res = await r.json();
+    if (!res.ok) { showErr('err-4', res.error || 'No pudimos guardar tus respuestas.'); return; }
+    showStep(5);
+  } catch (e) {
+    showErr('err-4', 'Error de conexión. Intentá de nuevo.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Enviar encuesta';
+  }
+}
+
+renderBeneficios();
+</script>
+</body>
+</html>
