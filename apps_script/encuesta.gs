@@ -106,3 +106,8 @@ function doPost(e) {
   }
   return respuesta_({ ok: true });
 }
+
+// Abrir el link del script directo en el navegador (GET): solo avisa que está activo.
+function doGet() {
+  return respuesta_({ ok: true, mensaje: 'Servicio de la encuesta de beneficios activo. Completá la encuesta desde la página.' });
+}

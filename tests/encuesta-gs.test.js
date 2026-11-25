@@ -34,7 +34,8 @@ function cargar() {
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'apps_script', 'encuesta.gs'), 'utf8'), ctx);
   const enviar = payload => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify(payload) } }).texto);
-  return { filas, enviar, eventos };
+  const abrir = () => JSON.parse(ctx.doGet().texto);
+  return { filas, enviar, eventos, abrir };
 }
 
 const payloadBase = (extra = {}) => ({
@@ -159,4 +160,12 @@ test('acepta calificacion 10 en beneficios; conocimiento sigue limitado a 5', ()
   assert.strictEqual(filas.length, 2);
   const malo = payloadBase({ mail: 'luis@movistararena.com.ar', conocimiento: { conoce: 6, claridad: 3, proceso: 4 } });
   assert.strictEqual(enviar(malo).ok, false);
+});
+
+test('abrir el link directo (GET) responde un aviso y no escribe nada', () => {
+  const { filas, abrir } = cargar();
+  const r = abrir();
+  assert.strictEqual(r.ok, true);
+  assert.match(r.mensaje, /encuesta/i);
+  assert.strictEqual(filas.length, 0);
 });
