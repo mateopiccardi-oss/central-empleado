@@ -7,7 +7,9 @@
     { id: 'molinos', nombre: 'Tienda Molinos' },
     { id: 'sportclub', nombre: 'SportClub' },
     { id: 'motorola', nombre: 'Motorola' },
-    { id: 'medialunas', nombre: 'Las Medialunas del Abuelo' },
+    { id: 'prepaga', nombre: 'Prepaga médica' },
+    { id: 'adelanto-haberes', nombre: 'Adelanto de haberes' },
+    { id: 'sorteo-entradas', nombre: 'Sorteo de entradas' },
   ];
 
   const CATEGORIAS = [

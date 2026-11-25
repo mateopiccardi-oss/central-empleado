@@ -55,3 +55,6 @@ La calificación de cada beneficio pasa de 1–5 estrellas a **1–10**, con bot
 
 ## Cambio aprobado el 2026-11-25 (rediseño visual)
 Rediseño a pedido del usuario, con la identidad de la Central (fondo `#050D1A`, cian `#00C8F5`, Barlow Condensed + Barlow). El paso de beneficios muestra **un beneficio por pantalla** con su logo (`encuesta-img/`, extraídos del `index.html` y reducidos), y la calificación 1–10 se muestra como un marcador: número grande y medidor de 10 segmentos. Favoritos se eligen tocando los logos. Al publicar hay que copiar también la carpeta `encuesta-img/` a `public/`.
+
+## Cambio aprobado el 2026-11-25 (lista de beneficios)
+Tras repasar los beneficios uno por uno con el usuario: se mantienen Social Lunch, Samshop, Club de Beneficios, Arcor en Casa, Tienda Molinos, SportClub y Motorola; se **saca Las Medialunas del Abuelo**; se **agregan** `prepaga` (Prepaga médica), `adelanto-haberes` (Adelanto de haberes) y `sorteo-entradas` (Sorteo de entradas), al final y en ese orden. Son 10 beneficios. Los tres nuevos no tienen logo: llevan un ícono sobre el recuadro blanco. Las descripciones de los nuevos son propuesta de Claude, pendientes de revisión del usuario.

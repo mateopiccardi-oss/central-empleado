@@ -140,3 +140,14 @@ test('validarBeneficio valida un solo beneficio y nombra cual falta', () => {
   assert.match(sinNota.error, /Motorola/);
   assert.strictEqual(L.validarBeneficio({ uso: 'si', calificacion: 11 }, 'Motorola').ok, false);
 });
+
+test('BENEFICIOS tiene los 10 beneficios vigentes en orden, sin Medialunas', () => {
+  assert.deepStrictEqual(L.BENEFICIOS.map(b => b.id), [
+    'social-lunch', 'samshop', 'club-beneficios', 'arcor', 'molinos', 'sportclub',
+    'motorola', 'prepaga', 'adelanto-haberes', 'sorteo-entradas',
+  ]);
+  const nombres = Object.fromEntries(L.BENEFICIOS.map(b => [b.id, b.nombre]));
+  assert.strictEqual(nombres.prepaga, 'Prepaga médica');
+  assert.strictEqual(nombres['adelanto-haberes'], 'Adelanto de haberes');
+  assert.strictEqual(nombres['sorteo-entradas'], 'Sorteo de entradas');
+});

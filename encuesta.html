@@ -256,7 +256,9 @@ const META = {
   'molinos':         { img: 'molinos.png',         desc: 'Precios diferenciados en Molinos y bodegas.' },
   'sportclub':       { img: 'sportclub.png',       desc: '85% subsidiado. Online y Nutrición gratis.' },
   'motorola':        { img: 'motorola.png',        desc: 'Descuentos exclusivos en productos.' },
-  'medialunas':      { img: 'medialunas.png',      desc: '10% de descuento con cupón exclusivo.' },
+  'prepaga':          { icon: 'cruz',    desc: 'Cobertura médica para empleados.' },
+  'adelanto-haberes': { icon: 'billete', desc: 'Adelanto de tu sueldo cuando lo necesitás.' },
+  'sorteo-entradas':  { icon: 'ticket',  desc: 'Sorteos de entradas a los shows de Movistar Arena.' },
 };
 const PASOS = ['Tu mail', 'Beneficios', 'Favoritos', 'Conocimiento', 'Propuestas'];
 const PALABRAS = ['', 'Muy malo', 'Muy malo', 'Malo', 'Malo', 'Regular', 'Bueno', 'Bueno', 'Muy bueno', 'Muy bueno', 'Excelente'];
@@ -274,7 +276,14 @@ const estado = {
 let idx = 0; // beneficio que se muestra en el paso 2
 
 const $ = id => document.getElementById(id);
-const tile = id => `<div class="tile"><img src="encuesta-img/${META[id].img}" alt=""></div>`;
+const ICONOS = {
+  cruz: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
+  billete: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 10v4M18 10v4"/>',
+  ticket: '<path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/>',
+};
+const tile = id => META[id].img
+  ? `<div class="tile"><img src="encuesta-img/${META[id].img}" alt=""></div>`
+  : `<div class="tile"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#0A1628" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICONOS[META[id].icon]}</svg></div>`;
 
 function showStep(n) {
   document.querySelectorAll('.step').forEach(s => s.classList.remove('on'));

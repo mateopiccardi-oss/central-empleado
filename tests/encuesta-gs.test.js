@@ -169,3 +169,19 @@ test('abrir el link directo (GET) responde un aviso y no escribe nada', () => {
   assert.match(r.mensaje, /encuesta/i);
   assert.strictEqual(filas.length, 0);
 });
+
+test('las columnas de beneficios del script siguen la misma lista que la logica del cliente', () => {
+  const { filas, enviar } = cargar();
+  enviar(payloadBase());
+  const esperado = ['fecha', 'mail'];
+  L.BENEFICIOS.forEach(b => esperado.push(b.id + '_uso', b.id + '_calificacion'));
+  assert.deepStrictEqual(Array.from(filas[0]).slice(0, esperado.length), esperado);
+});
+
+test('rechaza una respuesta a la que le falta un beneficio nuevo', () => {
+  const { filas, enviar } = cargar();
+  const p = payloadBase();
+  delete p.beneficios['sorteo-entradas'];
+  assert.strictEqual(enviar(p).ok, false);
+  assert.strictEqual(filas.length, 0);
+});
