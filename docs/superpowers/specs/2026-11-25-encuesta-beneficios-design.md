@@ -49,3 +49,6 @@ A partir de un modelo de encuesta que aportó el usuario, se suman tres pregunta
 - **Paso final** suma dos textos libres opcionales (máx. 1000 caracteres): `prescindible` (beneficio que sirve poco o se reemplazaría) y `comentarios`.
 - **Hoja "Respuestas"**: columnas nuevas `conocimiento_conoce`, `conocimiento_claridad`, `conocimiento_proceso` (antes de `favoritos`) y `prescindible`, `comentarios` (al final).
 - Flujo resultante: mail → beneficios → favoritos → conocimiento → propuestas → gracias.
+
+## Cambio aprobado el 2026-11-25 (escala de calificación)
+La calificación de cada beneficio pasa de 1–5 estrellas a **1–10**, con botones numéricos (dos filas de 5). El campo `estrellas` se renombra `calificacion` y las columnas de la Sheet pasan a `<id>_calificacion`. Las tres afirmaciones de "Conocimiento" siguen de 1 a 5.

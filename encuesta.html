@@ -71,11 +71,11 @@ body{
 .uso span{display:block;padding:9px 4px;border:1px solid var(--line2);border-radius:var(--r-sm);font-size:13px;color:var(--gray1)}
 .uso input:checked+span{border-color:var(--ice);background:var(--ice-bg);color:var(--ice2);font-weight:600}
 .uso input:focus-visible+span{outline:2px solid var(--ice2);outline-offset:2px}
-.stars{display:none;gap:2px}
-.stars.show{display:flex}
-.stars button{background:none;border:none;cursor:pointer;font-size:30px;line-height:1;padding:2px 4px;color:var(--gray3)}
-.stars button.on{color:var(--amber)}
-.stars button:focus-visible{outline:2px solid var(--ice2);border-radius:4px}
+.stars{display:none;grid-template-columns:repeat(5,1fr);gap:6px}
+.stars.show{display:grid}
+.stars button{padding:11px 0;border:1px solid var(--line2);border-radius:var(--r-sm);background:transparent;color:var(--gray1);font-family:var(--fb);font-size:15px;cursor:pointer}
+.stars button.on{border-color:var(--amber);background:rgba(255,176,32,0.12);color:var(--amber);font-weight:600}
+.stars button:focus-visible{outline:2px solid var(--ice2);outline-offset:2px}
 
 /* escala 1-5 */
 .lik{margin-bottom:16px}
@@ -126,7 +126,7 @@ body{
     <div class="step" id="step-2">
       <div class="step-label">Paso 2 de 5</div>
       <div class="step-title">Tus beneficios</div>
-      <div class="step-sub">Contanos si usás cada uno y cómo lo calificás.</div>
+      <div class="step-sub">Contanos si usás cada uno y calificalo de 1 a 10 (1 = muy malo, 10 = excelente).</div>
       <div id="lista-beneficios"></div>
       <div class="alert" id="err-2" role="alert"></div>
       <button class="btn btn-primary" id="btn-2">Continuar</button>
@@ -226,27 +226,27 @@ function renderBeneficios() {
     card.className = 'ben';
     const usoOpts = [['si', 'Sí'], ['a_veces', 'A veces'], ['no', 'No']].map(([v, t]) =>
       `<label><input type="radio" name="uso-${b.id}" value="${v}"><span>${t}</span></label>`).join('');
-    const stars = [1, 2, 3, 4, 5].map(n =>
-      `<button type="button" data-n="${n}" aria-label="${n} de 5">★</button>`).join('');
+    const stars = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n =>
+      `<button type="button" data-n="${n}" aria-label="${n} de 10">${n}</button>`).join('');
     card.innerHTML = `<div class="ben-name">${b.nombre}</div>
       <div class="uso" role="radiogroup" aria-label="¿Usás ${b.nombre}?">${usoOpts}</div>
-      <div class="stars" aria-label="Calificación de ${b.nombre}">${stars}</div>`;
+      <div class="stars" aria-label="Calificación de ${b.nombre}, de 1 a 10">${stars}</div>`;
     const starsEl = card.querySelector('.stars');
     card.querySelectorAll('input[type=radio]').forEach(r => r.addEventListener('change', () => {
       estado.beneficios[b.id].uso = r.value;
       starsEl.classList.toggle('show', r.value !== 'no');
-      if (r.value === 'no') { delete estado.beneficios[b.id].estrellas; paintStars(starsEl, 0); }
+      if (r.value === 'no') { delete estado.beneficios[b.id].calificacion; paintStars(starsEl, 0); }
     }));
     starsEl.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
       const n = Number(btn.dataset.n);
-      estado.beneficios[b.id].estrellas = n;
+      estado.beneficios[b.id].calificacion = n;
       paintStars(starsEl, n);
     }));
     cont.appendChild(card);
   });
 }
 function paintStars(starsEl, n) {
-  starsEl.querySelectorAll('button').forEach(btn => btn.classList.toggle('on', Number(btn.dataset.n) <= n));
+  starsEl.querySelectorAll('button').forEach(btn => btn.classList.toggle('on', Number(btn.dataset.n) === n));
 }
 
 // ── Paso 3: favoritos ──

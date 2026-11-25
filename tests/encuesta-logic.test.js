@@ -36,20 +36,20 @@ test('toggleFavorito quita y agrega sin mutar', () => {
   assert.deepStrictEqual(L.toggleFavorito([], 'a'), ['a']);
 });
 
-test('validarEstado acepta uso "no" sin estrellas', () => {
+test('validarEstado acepta uso "no" sin calificacion', () => {
   assert.strictEqual(L.validarEstado(estadoBase()).ok, true);
 });
 
-test('validarEstado exige estrellas si lo usa', () => {
+test('validarEstado exige calificacion si lo usa', () => {
   const e = estadoBase();
   e.beneficios.samshop = { uso: 'si' };
   assert.strictEqual(L.validarEstado(e).ok, false);
 });
 
-test('validarEstado rechaza estrellas fuera de rango o no enteras', () => {
-  for (const est of [6, 0, 2.5]) {
+test('validarEstado rechaza calificacion fuera de rango o no enteras', () => {
+  for (const est of [11, 0, 2.5]) {
     const e = estadoBase();
-    e.beneficios.samshop = { uso: 'a_veces', estrellas: est };
+    e.beneficios.samshop = { uso: 'a_veces', calificacion: est };
     assert.strictEqual(L.validarEstado(e).ok, false, String(est));
   }
 });
@@ -63,17 +63,17 @@ test('validarEstado rechaza beneficio sin uso y mail invalido', () => {
   assert.strictEqual(L.validarEstado(f).ok, false);
 });
 
-test('construirPayload normaliza mail, anula estrellas de "no" y recorta propuesta', () => {
+test('construirPayload normaliza mail, anula calificacion de "no" y recorta propuesta', () => {
   const e = estadoBase();
   e.mail = ' Ana@MovistarArena.com.ar ';
-  e.beneficios.sportclub = { uso: 'si', estrellas: 5 };
-  e.beneficios.arcor = { uso: 'no', estrellas: 4 };
+  e.beneficios.sportclub = { uso: 'si', calificacion: 5 };
+  e.beneficios.arcor = { uso: 'no', calificacion: 4 };
   e.propuesta = '  ' + 'x'.repeat(1500) + '  ';
   const p = L.construirPayload(e);
   assert.strictEqual(p.action, 'enviar');
   assert.strictEqual(p.mail, 'ana@movistararena.com.ar');
-  assert.strictEqual(p.beneficios.sportclub.estrellas, 5);
-  assert.strictEqual(p.beneficios.arcor.estrellas, null);
+  assert.strictEqual(p.beneficios.sportclub.calificacion, 5);
+  assert.strictEqual(p.beneficios.arcor.calificacion, null);
   assert.strictEqual(p.propuesta.length, 1000);
 });
 
@@ -116,4 +116,15 @@ test('validarConocimiento falla si falta una afirmacion y pasa si estan las 3', 
   assert.strictEqual(L.validarConocimiento(e).ok, true);
   e.conocimiento = { conoce: 3 };
   assert.strictEqual(L.validarConocimiento(e).ok, false);
+});
+
+test('validarEstado acepta calificacion de 1 a 10 y la de conocimiento sigue de 1 a 5', () => {
+  for (const c of [1, 6, 10]) {
+    const e = estadoBase();
+    e.beneficios.samshop = { uso: 'si', calificacion: c };
+    assert.strictEqual(L.validarEstado(e).ok, true, String(c));
+  }
+  const k = estadoBase();
+  k.conocimiento.conoce = 6;
+  assert.strictEqual(L.validarEstado(k).ok, false);
 });

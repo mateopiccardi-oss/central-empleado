@@ -11,7 +11,7 @@ var MAIL_RE = /^[^@\s]+@movistararena\.com\.ar$/;
 
 function encabezados_() {
   var h = ['fecha', 'mail'];
-  BENEFICIO_IDS.forEach(function (id) { h.push(id + '_uso', id + '_estrellas'); });
+  BENEFICIO_IDS.forEach(function (id) { h.push(id + '_uso', id + '_calificacion'); });
   CONOCIMIENTO_IDS.forEach(function (id) { h.push('conocimiento_' + id); });
   h.push('favoritos', 'categorias', 'propuesta', 'prescindible', 'comentarios');
   return h;
@@ -46,21 +46,22 @@ function filtrarIds_(lista, validos, max) {
   return out.slice(0, max);
 }
 
-function estrellasValidas_(uso, e) {
+// 'no' no lleva puntaje; si lo usa, entero entre 1 y max.
+function puntajeValido_(uso, e, max) {
   if (uso === 'no') return e === null || e === undefined;
-  return typeof e === 'number' && e % 1 === 0 && e >= 1 && e <= 5;
+  return typeof e === 'number' && e % 1 === 0 && e >= 1 && e <= max;
 }
 
 function construirFila_(d, mail) {
   var fila = [new Date(), sanitizar_(mail)];
   for (var i = 0; i < BENEFICIO_IDS.length; i++) {
     var b = d.beneficios && d.beneficios[BENEFICIO_IDS[i]];
-    if (!b || USOS.indexOf(b.uso) === -1 || !estrellasValidas_(b.uso, b.estrellas)) return null;
-    fila.push(b.uso, b.uso === 'no' ? '' : b.estrellas);
+    if (!b || USOS.indexOf(b.uso) === -1 || !puntajeValido_(b.uso, b.calificacion, 10)) return null;
+    fila.push(b.uso, b.uso === 'no' ? '' : b.calificacion);
   }
   for (var j = 0; j < CONOCIMIENTO_IDS.length; j++) {
     var v = d.conocimiento && d.conocimiento[CONOCIMIENTO_IDS[j]];
-    if (!estrellasValidas_('si', v)) return null;
+    if (!puntajeValido_('si', v, 5)) return null;
     fila.push(v);
   }
   fila.push(

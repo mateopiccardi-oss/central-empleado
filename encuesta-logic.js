@@ -47,8 +47,8 @@
       if (!r || !USOS.includes(r.uso)) {
         return { ok: false, error: 'Indicá si usás ' + b.nombre + '.' };
       }
-      if (r.uso !== 'no' && !(Number.isInteger(r.estrellas) && r.estrellas >= 1 && r.estrellas <= 5)) {
-        return { ok: false, error: 'Calificá ' + b.nombre + ' de 1 a 5 estrellas.' };
+      if (r.uso !== 'no' && !(Number.isInteger(r.calificacion) && r.calificacion >= 1 && r.calificacion <= 10)) {
+        return { ok: false, error: 'Calificá ' + b.nombre + ' de 1 a 10.' };
       }
     }
     return { ok: true };
@@ -76,7 +76,7 @@
     const beneficios = {};
     for (const b of BENEFICIOS) {
       const r = estado.beneficios[b.id];
-      beneficios[b.id] = { uso: r.uso, estrellas: r.uso === 'no' ? null : r.estrellas };
+      beneficios[b.id] = { uso: r.uso, calificacion: r.uso === 'no' ? null : r.calificacion };
     }
     const conocimiento = {};
     for (const q of PREGUNTAS_CONOCIMIENTO) conocimiento[q.id] = estado.conocimiento[q.id];

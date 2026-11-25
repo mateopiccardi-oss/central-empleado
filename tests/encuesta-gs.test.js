@@ -40,7 +40,7 @@ function cargar() {
 const payloadBase = (extra = {}) => ({
   action: 'enviar',
   mail: 'ana@movistararena.com.ar',
-  beneficios: Object.fromEntries(L.BENEFICIOS.map(b => [b.id, { uso: 'si', estrellas: 4 }])),
+  beneficios: Object.fromEntries(L.BENEFICIOS.map(b => [b.id, { uso: 'si', calificacion: 4 }])),
   conocimiento: { conoce: 5, claridad: 3, proceso: 4 },
   favoritos: ['samshop', 'arcor'],
   categorias: ['salud', 'viajes'],
@@ -55,7 +55,7 @@ test('guarda una respuesta valida con encabezados y favoritos unidos', () => {
   assert.deepStrictEqual(enviar(payloadBase()), { ok: true });
   assert.strictEqual(filas.length, 2);
   const h = Array.from(filas[0]); // los arrays de vm son de otro realm
-  assert.deepStrictEqual(h.slice(0, 4), ['fecha', 'mail', 'social-lunch_uso', 'social-lunch_estrellas']);
+  assert.deepStrictEqual(h.slice(0, 4), ['fecha', 'mail', 'social-lunch_uso', 'social-lunch_calificacion']);
   assert.deepStrictEqual(h.slice(-8), ['conocimiento_conoce', 'conocimiento_claridad', 'conocimiento_proceso',
     'favoritos', 'categorias', 'propuesta', 'prescindible', 'comentarios']);
   assert.strictEqual(filas[1][h.indexOf('mail')], 'ana@movistararena.com.ar');
@@ -95,14 +95,14 @@ test('texto que empieza con = + - @ se guarda como texto literal', () => {
   }
 });
 
-test('rechaza datos invalidos: uso desconocido, estrellas fuera de rango, accion distinta', () => {
+test('rechaza datos invalidos: uso desconocido, calificacion fuera de rango, accion distinta', () => {
   const { filas, enviar } = cargar();
   const malUso = payloadBase();
-  malUso.beneficios.samshop = { uso: 'tal vez', estrellas: 3 };
+  malUso.beneficios.samshop = { uso: 'tal vez', calificacion: 3 };
   assert.strictEqual(enviar(malUso).ok, false);
-  const malEstrellas = payloadBase();
-  malEstrellas.beneficios.samshop = { uso: 'si', estrellas: 9 };
-  assert.strictEqual(enviar(malEstrellas).ok, false);
+  const malCalificacion = payloadBase();
+  malCalificacion.beneficios.samshop = { uso: 'si', calificacion: 11 };
+  assert.strictEqual(enviar(malCalificacion).ok, false);
   assert.strictEqual(enviar(payloadBase({ action: 'otra' })).ok, false);
   assert.strictEqual(filas.length, 0);
 });
@@ -149,4 +149,14 @@ test('prescindible y comentarios que empiezan con = se guardan como texto', () =
   const h = Array.from(filas[0]);
   assert.strictEqual(filas[1][h.indexOf('prescindible')], "'=1+1");
   assert.strictEqual(filas[1][h.indexOf('comentarios')], "'@x");
+});
+
+test('acepta calificacion 10 en beneficios; conocimiento sigue limitado a 5', () => {
+  const { filas, enviar } = cargar();
+  const ok = payloadBase();
+  ok.beneficios.samshop = { uso: 'si', calificacion: 10 };
+  assert.strictEqual(enviar(ok).ok, true);
+  assert.strictEqual(filas.length, 2);
+  const malo = payloadBase({ mail: 'luis@movistararena.com.ar', conocimiento: { conoce: 6, claridad: 3, proceso: 4 } });
+  assert.strictEqual(enviar(malo).ok, false);
 });
