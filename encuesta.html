@@ -4,192 +4,262 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Encuesta de beneficios — Movistar Arena</title>
-<meta name="theme-color" content="#0F1520">
+<meta name="theme-color" content="#050D1A">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#0F1520;--bg2:#162030;--bg3:#1A2840;
-  --line:rgba(255,255,255,0.08);--line2:rgba(255,255,255,0.15);
-  --white:#F4F7FF;--gray1:#C8D4E8;--gray2:#7A8FAD;--gray3:#3D506B;
-  --ice:#00D4FF;--ice2:#60E8FF;--ice-bg:rgba(0,212,255,0.07);
-  --green:#00F0A0;--green-bg:rgba(0,240,160,0.08);
-  --amber:#FFB020;--red:#FF3D5A;--red-bg:rgba(255,61,90,0.08);
-  --r:10px;--r-sm:6px;
-  --fd:'Barlow Condensed',sans-serif;
-  --fb:'Barlow',sans-serif;
+  --bg:#050D1A;--s1:#0A1628;--s2:#0F1E35;--s3:#162845;
+  --b1:rgba(255,255,255,0.07);--b2:rgba(255,255,255,0.14);
+  --white:#EDF2FF;--mid:#8496B2;--dim:#3D526C;
+  --ice:#00C8F5;--ice-soft:rgba(0,200,245,0.12);
+  --green:#00D98A;--red:#FF5470;
+  --r:14px;--rsm:10px;
+  --fd:'Barlow Condensed',sans-serif;--fb:'Barlow',sans-serif;
 }
+html{-webkit-text-size-adjust:100%}
 body{
-  background:var(--bg);
-  background-image:radial-gradient(ellipse at 30% 20%,rgba(0,80,180,0.1) 0%,transparent 55%),radial-gradient(ellipse at 70% 80%,rgba(0,180,100,0.06) 0%,transparent 50%);
-  color:var(--white);font-family:var(--fb);font-size:15px;
-  min-height:100vh;display:flex;flex-direction:column;
-  align-items:center;justify-content:flex-start;padding:24px 16px;
+  background:var(--bg);color:var(--white);font-family:var(--fb);font-size:16px;line-height:1.45;
+  min-height:100vh;
+  background-image:
+    radial-gradient(ellipse 80% 40% at 50% -5%,rgba(0,200,245,0.13),transparent 70%),
+    radial-gradient(ellipse 60% 30% at 100% 100%,rgba(0,90,200,0.10),transparent 70%);
+  background-repeat:no-repeat;
 }
-.wrap{width:100%;max-width:480px;animation:fadeIn .4s ease both}
-.brand{text-align:center;margin-bottom:24px;font-family:var(--fd);font-size:20px;font-weight:700;letter-spacing:3px;color:var(--white)}
-.card{
-  background:rgba(22,32,48,0.92);border:1px solid rgba(255,255,255,0.1);
-  border-radius:var(--r);padding:26px 22px 22px;position:relative;overflow:hidden;
-  box-shadow:0 20px 60px rgba(0,0,0,0.3);
-}
-.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--ice),transparent 60%);opacity:.35}
-.progress{display:flex;gap:6px;margin-bottom:18px}
-.progress i{flex:1;height:3px;border-radius:2px;background:var(--line2);transition:background .2s}
-.progress i.on{background:var(--ice)}
-.step{display:none}.step.on{display:block;animation:fadeUp .3s ease both}
-.step-label{font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--ice);margin-bottom:6px}
-.step-title{font-family:var(--fd);font-size:26px;font-weight:700;text-transform:uppercase;margin-bottom:6px}
-.step-sub{font-size:13px;color:var(--gray2);line-height:1.5;margin-bottom:16px}
-.field{margin-bottom:14px}
-.field label{display:block;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gray2);margin-bottom:5px}
+button{font-family:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+
+.app{max-width:480px;margin:0 auto;padding:22px 16px 40px}
+.top{display:flex;justify-content:center;margin-bottom:22px}
+.top img{height:30px;width:auto;display:block}
+
+/* progreso */
+.prog{margin-bottom:14px}
+.prog-track{display:flex;gap:5px}
+.prog-track i{flex:1;height:3px;border-radius:2px;background:var(--s3);transition:background .25s}
+.prog-track i.on{background:var(--ice)}
+.prog-text{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--mid)}
+
+/* tarjeta contenedora */
+.card{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:24px 20px 20px}
+.step{display:none}
+.step.on{display:block}
+h1,h2.title{font-family:var(--fd);font-weight:700;text-transform:uppercase;letter-spacing:.5px;line-height:1.02}
+h1{font-size:44px;margin-bottom:12px}
+h2.title{font-size:30px;margin-bottom:8px}
+.lead{color:var(--mid);font-size:15px;margin-bottom:20px;max-width:38ch}
+.note{color:var(--mid);font-size:13px;margin:10px 0 18px}
+
+/* campos */
+.field{margin-bottom:16px}
+.field label{display:block;font-size:14px;color:var(--white);font-weight:500;margin-bottom:6px}
+.field .hint{display:block;font-size:13px;color:var(--mid);font-weight:400;margin-top:2px}
 .field input,.field textarea{
-  width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--line2);border-radius:var(--r-sm);
-  color:var(--white);font-family:var(--fb);font-size:16px;padding:11px 14px;outline:none;
+  width:100%;background:var(--s2);border:1px solid var(--b2);border-radius:var(--rsm);
+  color:var(--white);font-family:var(--fb);font-size:16px;padding:13px 14px;
 }
-.field textarea{min-height:110px;resize:vertical}
-.field input:focus,.field textarea:focus{border-color:var(--ice);background:rgba(0,212,255,0.04)}
-.btn{
-  display:flex;align-items:center;justify-content:center;width:100%;padding:13px;border-radius:var(--r-sm);cursor:pointer;
-  font-family:var(--fb);font-size:15px;font-weight:600;border:none;
-}
-.btn-primary{background:var(--ice);color:var(--bg);box-shadow:0 0 24px rgba(0,212,255,0.25)}
-.btn-primary:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
-.btn-outline{background:transparent;color:var(--gray2);border:1px solid var(--line2);margin-top:8px}
-.alert{display:none;padding:10px 13px;border-radius:var(--r-sm);font-size:13px;margin-bottom:12px;line-height:1.5;background:var(--red-bg);border:1px solid rgba(255,61,90,0.25);color:var(--red)}
+.field input::placeholder,.field textarea::placeholder{color:var(--dim)}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--ice);box-shadow:0 0 0 3px var(--ice-soft)}
+.field textarea{min-height:92px;resize:vertical}
+
+/* botones */
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;padding:0 18px;border-radius:var(--rsm);cursor:pointer;font-size:16px;font-weight:600;border:1px solid transparent}
+.btn-primary{background:var(--ice);color:#021019}
+.btn-primary:hover{background:#33d4f8}
+.btn-primary:disabled{opacity:.45;cursor:not-allowed}
+.btn-ghost{background:transparent;border-color:var(--b2);color:var(--mid)}
+.btn-ghost:hover{color:var(--white);border-color:rgba(255,255,255,.28)}
+.nav{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:6px}
+.nav.solo{grid-template-columns:1fr}
+
+.alert{display:none;padding:11px 14px;border-radius:var(--rsm);font-size:14px;margin:0 0 12px;background:rgba(255,84,112,.1);border:1px solid rgba(255,84,112,.35);color:#FF8DA1}
 .alert.show{display:block}
 
-/* tarjeta de beneficio */
-.ben{border:1px solid var(--line);background:rgba(255,255,255,0.02);border-radius:var(--r-sm);padding:12px 14px;margin-bottom:10px}
-.ben-name{font-family:var(--fd);font-size:20px;font-weight:700;text-transform:uppercase;margin-bottom:8px}
-.uso{display:flex;gap:6px;margin-bottom:8px}
-.uso label{flex:1;text-align:center;cursor:pointer}
-.uso input{position:absolute;opacity:0;pointer-events:none}
-.uso span{display:block;padding:9px 4px;border:1px solid var(--line2);border-radius:var(--r-sm);font-size:13px;color:var(--gray1)}
-.uso input:checked+span{border-color:var(--ice);background:var(--ice-bg);color:var(--ice2);font-weight:600}
-.uso input:focus-visible+span{outline:2px solid var(--ice2);outline-offset:2px}
-.stars{display:none;grid-template-columns:repeat(5,1fr);gap:6px}
-.stars.show{display:grid}
-.stars button{padding:11px 0;border:1px solid var(--line2);border-radius:var(--r-sm);background:transparent;color:var(--gray1);font-family:var(--fb);font-size:15px;cursor:pointer}
-.stars button.on{border-color:var(--amber);background:rgba(255,176,32,0.12);color:var(--amber);font-weight:600}
-.stars button:focus-visible{outline:2px solid var(--ice2);outline-offset:2px}
+/* beneficio de a uno */
+.ben-head{display:flex;gap:14px;align-items:center;margin-bottom:22px}
+.tile{flex:none;width:84px;height:62px;border-radius:var(--rsm);background:#fff;display:flex;align-items:center;justify-content:center;padding:9px}
+.tile img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.ben-name{font-family:var(--fd);font-weight:700;font-size:28px;text-transform:uppercase;letter-spacing:.4px;line-height:1.02}
+.ben-desc{color:var(--mid);font-size:14px;margin-top:3px}
+.q{font-weight:600;font-size:15px;margin-bottom:9px}
 
-/* escala 1-5 */
-.lik{margin-bottom:16px}
-.lik-q{font-size:14px;color:var(--gray1);line-height:1.4;margin-bottom:8px}
-.lik-row{display:flex;gap:6px}
-.lik-row button{flex:1;padding:11px 0;border:1px solid var(--line2);border-radius:var(--r-sm);background:transparent;color:var(--gray1);font-family:var(--fb);font-size:15px;cursor:pointer}
-.lik-row button.on{border-color:var(--ice);background:var(--ice-bg);color:var(--ice2);font-weight:600}
-.lik-row button:focus-visible{outline:2px solid var(--ice2);outline-offset:2px}
-.lik-ends{display:flex;justify-content:space-between;font-size:11px;color:var(--gray2);margin-top:4px}
+.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:24px}
+.seg3 button{min-height:52px;border-radius:var(--rsm);border:1px solid var(--b2);background:var(--s2);font-size:16px;font-weight:500;cursor:pointer;color:var(--mid)}
+.seg3 button[aria-checked="true"]{border-color:var(--ice);background:var(--ice-soft);color:var(--white);font-weight:600}
+
+/* marcador: numero grande + medidor de segmentos */
+.score[hidden]{display:none}
+.readout{display:flex;align-items:baseline;gap:12px;margin-bottom:10px;min-height:64px}
+.readout .num{font-family:var(--fd);font-weight:800;font-size:68px;line-height:.9;color:var(--dim);min-width:1.1ch}
+.readout .num.set{color:var(--ice);text-shadow:0 0 28px rgba(0,200,245,.45)}
+.readout .word{font-size:15px;color:var(--mid)}
+.meter{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.meter button{height:58px;border-radius:5px;border:0;cursor:pointer;background:var(--s3);position:relative;padding:0;transition:background .15s,box-shadow .15s}
+.meter button span{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:12px;font-weight:600;color:var(--mid)}
+.meter button.fill{background:rgba(0,200,245,calc(.28 + var(--i) * .072))}
+.meter button.fill span{color:var(--white)}
+.meter button.cur{background:var(--ice);box-shadow:0 0 18px rgba(0,200,245,.55)}
+.meter button.cur span{color:#021019}
+.meter.small{grid-template-columns:repeat(5,1fr)}
+.meter.small button{height:50px}
+.meter.small button span{font-size:15px;bottom:auto;top:50%;transform:translateY(-50%)}
+.meter.small button.fill{background:rgba(0,200,245,calc(.3 + var(--i) * .12))}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mid);margin-top:6px}
+.ben-count{display:flex;align-items:center;justify-content:center;gap:5px;margin:22px 0 14px}
+.ben-count i{width:6px;height:6px;border-radius:50%;background:var(--s3)}
+.ben-count i.done{background:var(--dim)}
+.ben-count i.cur{background:var(--ice);width:18px;border-radius:3px}
+
+/* favoritos */
+.favs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.fav{position:relative;border:1px solid var(--b2);background:var(--s2);border-radius:var(--rsm);padding:10px 10px 11px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:9px}
+.fav .tile{width:100%;height:50px}
+.fav .nm{font-size:14px;font-weight:500;line-height:1.2}
+.fav[aria-pressed="true"]{border-color:var(--ice);background:var(--ice-soft)}
+.fav .chk{position:absolute;top:7px;right:7px;width:22px;height:22px;border-radius:50%;background:var(--ice);color:#021019;font-size:13px;font-weight:700;display:none;align-items:center;justify-content:center}
+.fav[aria-pressed="true"] .chk{display:flex}
+.counter{font-size:14px;color:var(--mid);margin-bottom:18px}
+
+/* conocimiento */
+.lik{margin-bottom:22px}
+.lik .q{font-weight:500;line-height:1.35}
 
 /* chips */
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.chip{
-  padding:10px 14px;border:1px solid var(--line2);border-radius:999px;background:transparent;
-  color:var(--gray1);font-family:var(--fb);font-size:14px;cursor:pointer;
-}
-.chip.on{border-color:var(--ice);background:var(--ice-bg);color:var(--ice2);font-weight:600}
-.counter{font-size:12px;color:var(--gray2);margin-bottom:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chip{padding:11px 15px;border:1px solid var(--b2);border-radius:999px;background:var(--s2);color:var(--mid);font-size:15px;cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--ice);background:var(--ice-soft);color:var(--white);font-weight:500}
 
-.success-wrap{text-align:center;padding:12px 0}
-.success-ic{width:70px;height:70px;border-radius:50%;background:var(--green-bg);border:1px solid rgba(0,240,160,0.3);display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 18px;color:var(--green)}
-.success-title{font-family:var(--fd);font-size:34px;font-weight:700;color:var(--green);text-transform:uppercase;margin-bottom:6px}
-.success-msg{font-size:14px;color:var(--gray2);line-height:1.6}
-.footer{text-align:center;margin-top:18px;font-size:11px;color:var(--gray2)}
-@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+/* gracias */
+.thanks{text-align:center;padding:14px 0 6px}
+.thanks .ic{width:68px;height:68px;border-radius:50%;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;background:rgba(0,217,138,.1);border:1px solid rgba(0,217,138,.4);color:var(--green);font-size:30px}
+.thanks h2{color:var(--green)}
+.thanks p{color:var(--mid);font-size:15px;max-width:34ch;margin:0 auto}
+
+.foot{text-align:center;margin-top:20px;font-size:12px;color:var(--dim)}
+
+@media (min-width:520px){
+  .app{padding-top:44px}
+  .card{padding:30px 28px 26px}
+  h1{font-size:52px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="brand">MOVISTAR ARENA</div>
-  <div class="card">
-    <div class="progress" id="progress"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+<div class="app">
+  <div class="top"><img src="encuesta-img/logo-arena.png" alt="Movistar Arena"></div>
 
-    <div class="step on" id="step-1">
-      <div class="step-label">Encuesta de beneficios</div>
-      <div class="step-title">Ingresá tu mail</div>
-      <div class="step-sub">Tus respuestas nos ayudan a mejorar los beneficios. Tarda unos 3 minutos.</div>
+  <div class="prog" id="prog" hidden>
+    <div class="prog-track" id="prog-track"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="prog-text"><span id="prog-name"></span><span id="prog-n"></span></div>
+  </div>
+
+  <main class="card">
+    <!-- 1: mail -->
+    <section class="step on" id="step-1">
+      <h1>Contanos qué pensás de tus beneficios</h1>
+      <p class="lead">Son 5 pasos y lleva unos 3 minutos. Con tus respuestas decidimos qué mantener, qué mejorar y qué sumar.</p>
       <div class="alert" id="err-1" role="alert"></div>
       <div class="field">
-        <label for="input-mail">Mail corporativo</label>
-        <input type="email" id="input-mail" placeholder="tunombre@movistararena.com.ar" autocomplete="email" inputmode="email">
+        <label for="input-mail">Tu mail de Movistar Arena</label>
+        <input type="email" id="input-mail" placeholder="nombre@movistararena.com.ar" autocomplete="email" inputmode="email">
       </div>
-      <button class="btn btn-primary" id="btn-1">Continuar</button>
-    </div>
+      <button class="btn btn-primary" id="btn-1">Empezar</button>
+      <p class="note">Usamos tu mail para que cada persona responda una vez. Si querés cambiar tus respuestas, volvé a completar la encuesta con el mismo mail.</p>
+    </section>
 
-    <div class="step" id="step-2">
-      <div class="step-label">Paso 2 de 5</div>
-      <div class="step-title">Tus beneficios</div>
-      <div class="step-sub">Contanos si usás cada uno y calificalo de 1 a 10 (1 = muy malo, 10 = excelente).</div>
-      <div id="lista-beneficios"></div>
+    <!-- 2: un beneficio por pantalla -->
+    <section class="step" id="step-2">
+      <div id="ben-box"></div>
+      <div class="ben-count" id="ben-count" aria-hidden="true"></div>
       <div class="alert" id="err-2" role="alert"></div>
-      <button class="btn btn-primary" id="btn-2">Continuar</button>
-      <button class="btn btn-outline" data-volver="1">Volver</button>
-    </div>
+      <div class="nav">
+        <button class="btn btn-ghost" id="ben-prev">Anterior</button>
+        <button class="btn btn-primary" id="ben-next">Siguiente</button>
+      </div>
+    </section>
 
-    <div class="step" id="step-3">
-      <div class="step-label">Paso 3 de 5</div>
-      <div class="step-title">Tus favoritos</div>
-      <div class="step-sub">Elegí hasta 3 beneficios que más valorás.</div>
-      <div class="chips" id="chips-favoritos"></div>
-      <div class="counter" id="contador-favoritos">0/3 elegidos</div>
-      <button class="btn btn-primary" id="btn-3">Continuar</button>
-      <button class="btn btn-outline" data-volver="2">Volver</button>
-    </div>
+    <!-- 3: favoritos -->
+    <section class="step" id="step-3">
+      <h2 class="title">Tus favoritos</h2>
+      <p class="lead">Tocá los 3 beneficios que más valorás.</p>
+      <div class="favs" id="favs"></div>
+      <div class="counter" id="contador-favoritos"></div>
+      <div class="nav">
+        <button class="btn btn-ghost" data-volver="2">Anterior</button>
+        <button class="btn btn-primary" id="btn-3">Siguiente</button>
+      </div>
+    </section>
 
-    <div class="step" id="step-4">
-      <div class="step-label">Paso 4 de 5</div>
-      <div class="step-title">Conocimiento</div>
-      <div class="step-sub">¿Qué tan de acuerdo estás? 1 = nada de acuerdo, 5 = totalmente de acuerdo.</div>
+    <!-- 4: conocimiento -->
+    <section class="step" id="step-4">
+      <h2 class="title">Cuánto conocés</h2>
+      <p class="lead">Decinos qué tan de acuerdo estás con cada frase.</p>
       <div id="lista-conocimiento"></div>
       <div class="alert" id="err-4" role="alert"></div>
-      <button class="btn btn-primary" id="btn-4">Continuar</button>
-      <button class="btn btn-outline" data-volver="3">Volver</button>
-    </div>
+      <div class="nav">
+        <button class="btn btn-ghost" data-volver="3">Anterior</button>
+        <button class="btn btn-primary" id="btn-4">Siguiente</button>
+      </div>
+    </section>
 
-    <div class="step" id="step-5">
-      <div class="step-label">Paso 5 de 5</div>
-      <div class="step-title">¿Qué te gustaría tener?</div>
-      <div class="step-sub">Proponé beneficios nuevos y contanos qué mejorarías. Todo es opcional.</div>
-      <div class="chips" id="chips-categorias"></div>
+    <!-- 5: propuestas -->
+    <section class="step" id="step-5">
+      <h2 class="title">Qué te gustaría tener</h2>
+      <p class="lead">Todo es opcional. Elegí lo que te interese y escribinos lo que quieras.</p>
+      <div class="chips" id="chips-categorias" role="group" aria-label="Categorías de interés"></div>
       <div class="field">
         <label for="input-propuesta">Un beneficio nuevo que te gustaría</label>
-        <textarea id="input-propuesta" maxlength="1000" placeholder="Por ejemplo: descuentos en una cadena de farmacias…"></textarea>
+        <textarea id="input-propuesta" maxlength="1000" placeholder="Por ejemplo: descuentos en farmacias"></textarea>
       </div>
       <div class="field">
-        <label for="input-prescindible">Un beneficio que te sirve poco o reemplazarías</label>
+        <label for="input-prescindible">Un beneficio que te sirve poco<span class="hint">O que reemplazarías por otro.</span></label>
         <textarea id="input-prescindible" maxlength="1000"></textarea>
       </div>
       <div class="field">
-        <label for="input-comentarios">Comentarios para mejorar la comunicación o el acceso</label>
+        <label for="input-comentarios">Cómo mejorar la comunicación o el acceso</label>
         <textarea id="input-comentarios" maxlength="1000"></textarea>
       </div>
       <div class="alert" id="err-5" role="alert"></div>
-      <button class="btn btn-primary" id="btn-5">Enviar encuesta</button>
-      <button class="btn btn-outline" data-volver="4">Volver</button>
-    </div>
-
-    <div class="step" id="step-6">
-      <div class="success-wrap">
-        <div class="success-ic">✓</div>
-        <div class="success-title">¡Gracias!</div>
-        <div class="success-msg">Recibimos tus respuestas.<br>Si querés cambiarlas, volvé a completar la encuesta con el mismo mail.</div>
+      <div class="nav">
+        <button class="btn btn-ghost" data-volver="4">Anterior</button>
+        <button class="btn btn-primary" id="btn-5">Enviar encuesta</button>
       </div>
-    </div>
-  </div>
-  <div class="footer">Movistar Arena · Recursos Humanos</div>
+    </section>
+
+    <!-- 6: gracias -->
+    <section class="step" id="step-6">
+      <div class="thanks">
+        <div class="ic" aria-hidden="true">✓</div>
+        <h2 class="title">Gracias</h2>
+        <p>Recibimos tus respuestas. Si querés cambiarlas, completá la encuesta de nuevo con el mismo mail.</p>
+      </div>
+    </section>
+  </main>
+
+  <p class="foot">Movistar Arena · Recursos Humanos</p>
 </div>
 
 <script src="encuesta-logic.js"></script>
 <script>
 const SCRIPT_URL = "https://script.google.com/a/macros/movistararena.com.ar/s/AKfycby4VAw52SiFnXjpKu5oclorBoDHJO_uELUGazb0Bd0YnKTYKWEu-pziSw8f5hWuSro1VQ/exec";
 const L = window.EncuestaLogic;
+
+const META = {
+  'social-lunch':    { img: 'social-lunch.png',    desc: 'Viandas en la oficina. Pedís desde la app.' },
+  'samshop':         { img: 'samshop.png',         desc: 'Descuentos exclusivos en Samsung y envíos gratis.' },
+  'club-beneficios': { img: 'club-beneficios.png', desc: 'Hasta 50% off en primeras marcas.' },
+  'arcor':           { img: 'arcor.png',           desc: '20% de descuento acumulable en toda la web.' },
+  'molinos':         { img: 'molinos.png',         desc: 'Precios diferenciados en Molinos y bodegas.' },
+  'sportclub':       { img: 'sportclub.png',       desc: '85% subsidiado. Online y Nutrición gratis.' },
+  'motorola':        { img: 'motorola.png',        desc: 'Descuentos exclusivos en productos.' },
+  'medialunas':      { img: 'medialunas.png',      desc: '10% de descuento con cupón exclusivo.' },
+};
+const PASOS = ['Tu mail', 'Beneficios', 'Favoritos', 'Conocimiento', 'Propuestas'];
+const PALABRAS = ['', 'Muy malo', 'Muy malo', 'Malo', 'Malo', 'Regular', 'Bueno', 'Bueno', 'Muy bueno', 'Muy bueno', 'Excelente'];
 
 const estado = {
   mail: '',
@@ -201,101 +271,134 @@ const estado = {
   prescindible: '',
   comentarios: '',
 };
+let idx = 0; // beneficio que se muestra en el paso 2
 
 const $ = id => document.getElementById(id);
+const tile = id => `<div class="tile"><img src="encuesta-img/${META[id].img}" alt=""></div>`;
 
 function showStep(n) {
   document.querySelectorAll('.step').forEach(s => s.classList.remove('on'));
   $('step-' + n).classList.add('on');
-  document.querySelectorAll('#progress i').forEach((el, i) => el.classList.toggle('on', i < Math.min(n, 5)));
+  const prog = $('prog');
+  prog.hidden = n === 1 || n === 6;
+  document.querySelectorAll('#prog-track i').forEach((el, i) => el.classList.toggle('on', i < n));
+  $('prog-name').textContent = PASOS[n - 1] || '';
+  $('prog-n').textContent = n + ' de 5';
   window.scrollTo({ top: 0 });
 }
-function showErr(id, msg) {
-  const el = $(id);
-  el.textContent = msg;
-  el.classList.add('show');
-}
+function showErr(id, msg) { const el = $(id); el.textContent = msg; el.classList.add('show'); }
 function clearErr(id) { $(id).classList.remove('show'); }
 
-// ── Paso 2: tarjetas de beneficios ──
-function renderBeneficios() {
-  const cont = $('lista-beneficios');
-  cont.innerHTML = '';
-  L.BENEFICIOS.forEach(b => {
-    const card = document.createElement('div');
-    card.className = 'ben';
-    const usoOpts = [['si', 'Sí'], ['a_veces', 'A veces'], ['no', 'No']].map(([v, t]) =>
-      `<label><input type="radio" name="uso-${b.id}" value="${v}"><span>${t}</span></label>`).join('');
-    const stars = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n =>
-      `<button type="button" data-n="${n}" aria-label="${n} de 10">${n}</button>`).join('');
-    card.innerHTML = `<div class="ben-name">${b.nombre}</div>
-      <div class="uso" role="radiogroup" aria-label="¿Usás ${b.nombre}?">${usoOpts}</div>
-      <div class="stars" aria-label="Calificación de ${b.nombre}, de 1 a 10">${stars}</div>`;
-    const starsEl = card.querySelector('.stars');
-    card.querySelectorAll('input[type=radio]').forEach(r => r.addEventListener('change', () => {
-      estado.beneficios[b.id].uso = r.value;
-      starsEl.classList.toggle('show', r.value !== 'no');
-      if (r.value === 'no') { delete estado.beneficios[b.id].calificacion; paintStars(starsEl, 0); }
-    }));
-    starsEl.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
-      const n = Number(btn.dataset.n);
-      estado.beneficios[b.id].calificacion = n;
-      paintStars(starsEl, n);
-    }));
-    cont.appendChild(card);
+/* ── Paso 2: un beneficio por pantalla ── */
+function paintMeter(meter, n) {
+  meter.querySelectorAll('button').forEach(btn => {
+    const v = Number(btn.dataset.n);
+    btn.classList.toggle('fill', v <= n);
+    btn.classList.toggle('cur', v === n);
+    btn.setAttribute('aria-checked', v === n);
   });
 }
-function paintStars(starsEl, n) {
-  starsEl.querySelectorAll('button').forEach(btn => btn.classList.toggle('on', Number(btn.dataset.n) === n));
+function renderBeneficio() {
+  const b = L.BENEFICIOS[idx];
+  const r = estado.beneficios[b.id];
+  const usos = [['si', 'Sí'], ['a_veces', 'A veces'], ['no', 'No']];
+  $('ben-box').innerHTML = `
+    <div class="ben-head">${tile(b.id)}<div><h2 class="ben-name">${b.nombre}</h2><p class="ben-desc">${META[b.id].desc}</p></div></div>
+    <div class="q" id="q-uso">¿Lo usás?</div>
+    <div class="seg3" role="radiogroup" aria-labelledby="q-uso">${usos.map(([v, t]) =>
+      `<button type="button" role="radio" data-uso="${v}" aria-checked="${r.uso === v}">${t}</button>`).join('')}</div>
+    <div class="score" id="score" ${r.uso && r.uso !== 'no' ? '' : 'hidden'}>
+      <div class="q" id="q-nota">¿Cómo lo calificás?</div>
+      <div class="readout"><span class="num" id="num">–</span><span class="word" id="word">Tocá un número del 1 al 10</span></div>
+      <div class="meter" id="meter" role="radiogroup" aria-labelledby="q-nota">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n =>
+        `<button type="button" role="radio" data-n="${n}" style="--i:${n}" aria-label="${n} de 10"><span>${n}</span></button>`).join('')}</div>
+      <div class="ends"><span>Muy malo</span><span>Excelente</span></div>
+    </div>`;
+  const score = $('score'), meter = $('meter');
+  const setNota = n => {
+    $('num').textContent = n || '–';
+    $('num').classList.toggle('set', !!n);
+    $('word').textContent = n ? PALABRAS[n] : 'Tocá un número del 1 al 10';
+    paintMeter(meter, n || 0);
+  };
+  setNota(r.calificacion);
+  $('ben-box').querySelectorAll('[data-uso]').forEach(btn => btn.addEventListener('click', () => {
+    r.uso = btn.dataset.uso;
+    $('ben-box').querySelectorAll('[data-uso]').forEach(x => x.setAttribute('aria-checked', x === btn));
+    score.hidden = r.uso === 'no';
+    if (r.uso === 'no') { delete r.calificacion; setNota(0); }
+    clearErr('err-2');
+  }));
+  meter.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+    r.calificacion = Number(btn.dataset.n);
+    setNota(r.calificacion);
+    clearErr('err-2');
+  }));
+  $('ben-count').innerHTML = L.BENEFICIOS.map((_, i) =>
+    `<i class="${i === idx ? 'cur' : (estado.beneficios[L.BENEFICIOS[i].id].uso ? 'done' : '')}"></i>`).join('');
+  $('ben-next').textContent = idx === L.BENEFICIOS.length - 1 ? 'Continuar' : 'Siguiente';
+  $('ben-prev').textContent = idx === 0 ? 'Volver' : 'Anterior';
 }
+$('ben-prev').addEventListener('click', () => {
+  clearErr('err-2');
+  if (idx === 0) { showStep(1); return; }
+  idx--; renderBeneficio();
+});
+$('ben-next').addEventListener('click', () => {
+  clearErr('err-2');
+  const b = L.BENEFICIOS[idx];
+  const v = L.validarBeneficio(estado.beneficios[b.id], b.nombre);
+  if (!v.ok) { showErr('err-2', v.error); return; }
+  if (idx === L.BENEFICIOS.length - 1) { renderFavoritos(); showStep(3); return; }
+  idx++; renderBeneficio(); window.scrollTo({ top: 0 });
+});
 
-// ── Paso 3: favoritos ──
+/* ── Paso 3: favoritos ── */
 function renderFavoritos() {
-  const cont = $('chips-favoritos');
-  cont.innerHTML = '';
+  $('favs').innerHTML = '';
   L.BENEFICIOS.forEach(b => {
-    const chip = document.createElement('button');
-    chip.type = 'button';
-    chip.className = 'chip' + (estado.favoritos.includes(b.id) ? ' on' : '');
-    chip.textContent = b.nombre;
-    chip.setAttribute('aria-pressed', estado.favoritos.includes(b.id));
-    chip.addEventListener('click', () => {
-      estado.favoritos = L.toggleFavorito(estado.favoritos, b.id);
-      renderFavoritos();
-    });
-    cont.appendChild(chip);
+    const on = estado.favoritos.includes(b.id);
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'fav';
+    el.setAttribute('aria-pressed', on);
+    el.innerHTML = `${tile(b.id)}<span class="nm">${b.nombre}</span><span class="chk" aria-hidden="true">✓</span>`;
+    el.addEventListener('click', () => { estado.favoritos = L.toggleFavorito(estado.favoritos, b.id); renderFavoritos(); });
+    $('favs').appendChild(el);
   });
-  $('contador-favoritos').textContent = estado.favoritos.length + '/3 elegidos';
+  $('contador-favoritos').textContent = estado.favoritos.length + ' de 3 elegidos';
 }
 
-// ── Paso 4: conocimiento ──
+/* ── Paso 4: conocimiento ── */
 function renderConocimiento() {
   const cont = $('lista-conocimiento');
   cont.innerHTML = '';
   L.PREGUNTAS_CONOCIMIENTO.forEach(q => {
     const box = document.createElement('div');
     box.className = 'lik';
-    box.innerHTML = `<div class="lik-q">${q.texto}</div>
-      <div class="lik-row" role="group" aria-label="${q.texto}">${[1, 2, 3, 4, 5].map(n =>
-        `<button type="button" data-n="${n}" aria-label="${n} de 5">${n}</button>`).join('')}</div>
-      <div class="lik-ends"><span>Nada de acuerdo</span><span>Totalmente</span></div>`;
+    box.innerHTML = `<div class="q" id="lq-${q.id}">${q.texto}</div>
+      <div class="meter small" role="radiogroup" aria-labelledby="lq-${q.id}">${[1, 2, 3, 4, 5].map(n =>
+        `<button type="button" role="radio" data-n="${n}" style="--i:${n}" aria-label="${n} de 5"><span>${n}</span></button>`).join('')}</div>
+      <div class="ends"><span>Nada de acuerdo</span><span>Totalmente de acuerdo</span></div>`;
+    const meter = box.querySelector('.meter');
     box.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
       estado.conocimiento[q.id] = Number(btn.dataset.n);
-      box.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === btn));
+      paintMeter(meter, estado.conocimiento[q.id]);
+      clearErr('err-4');
     }));
     cont.appendChild(box);
   });
 }
 
-// ── Paso 5: categorías ──
+/* ── Paso 5: categorías ── */
 function renderCategorias() {
   const cont = $('chips-categorias');
   cont.innerHTML = '';
   L.CATEGORIAS.forEach(c => {
+    const on = estado.categorias.includes(c.id);
     const chip = document.createElement('button');
     chip.type = 'button';
-    const on = estado.categorias.includes(c.id);
-    chip.className = 'chip' + (on ? ' on' : '');
+    chip.className = 'chip';
     chip.textContent = c.nombre;
     chip.setAttribute('aria-pressed', on);
     chip.addEventListener('click', () => {
@@ -306,23 +409,16 @@ function renderCategorias() {
   });
 }
 
-// ── Navegación ──
+/* ── Navegación ── */
 $('btn-1').addEventListener('click', () => {
   clearErr('err-1');
-  const mail = $('input-mail').value;
-  if (!L.mailValido(mail)) { showErr('err-1', 'Usá tu mail @movistararena.com.ar.'); return; }
-  estado.mail = mail;
+  if (!L.mailValido($('input-mail').value)) { showErr('err-1', 'Usá tu mail @movistararena.com.ar.'); return; }
+  estado.mail = $('input-mail').value;
+  renderBeneficio();
   showStep(2);
 });
 $('input-mail').addEventListener('keydown', e => { if (e.key === 'Enter') $('btn-1').click(); });
 
-$('btn-2').addEventListener('click', () => {
-  clearErr('err-2');
-  const v = L.validarBeneficios(estado);
-  if (!v.ok) { showErr('err-2', v.error); return; }
-  renderFavoritos();
-  showStep(3);
-});
 $('btn-3').addEventListener('click', () => showStep(4));
 
 $('btn-4').addEventListener('click', () => {
@@ -350,17 +446,16 @@ async function enviar() {
   try {
     const r = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(L.construirPayload(estado)) });
     const res = await r.json();
-    if (!res.ok) { showErr('err-5', res.error || 'No pudimos guardar tus respuestas.'); return; }
+    if (!res.ok) { showErr('err-5', res.error || 'No pudimos guardar tus respuestas. Intentá de nuevo.'); return; }
     showStep(6);
   } catch (e) {
-    showErr('err-5', 'Error de conexión. Intentá de nuevo.');
+    showErr('err-5', 'No pudimos enviar tus respuestas. Revisá tu conexión e intentá de nuevo.');
   } finally {
     btn.disabled = false;
     btn.textContent = 'Enviar encuesta';
   }
 }
 
-renderBeneficios();
 renderConocimiento();
 </script>
 </body>

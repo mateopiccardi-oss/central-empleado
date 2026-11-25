@@ -52,3 +52,6 @@ A partir de un modelo de encuesta que aportó el usuario, se suman tres pregunta
 
 ## Cambio aprobado el 2026-11-25 (escala de calificación)
 La calificación de cada beneficio pasa de 1–5 estrellas a **1–10**, con botones numéricos (dos filas de 5). El campo `estrellas` se renombra `calificacion` y las columnas de la Sheet pasan a `<id>_calificacion`. Las tres afirmaciones de "Conocimiento" siguen de 1 a 5.
+
+## Cambio aprobado el 2026-11-25 (rediseño visual)
+Rediseño a pedido del usuario, con la identidad de la Central (fondo `#050D1A`, cian `#00C8F5`, Barlow Condensed + Barlow). El paso de beneficios muestra **un beneficio por pantalla** con su logo (`encuesta-img/`, extraídos del `index.html` y reducidos), y la calificación 1–10 se muestra como un marcador: número grande y medidor de 10 segmentos. Favoritos se eligen tocando los logos. Al publicar hay que copiar también la carpeta `encuesta-img/` a `public/`.

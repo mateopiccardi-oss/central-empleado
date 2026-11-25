@@ -41,15 +41,20 @@
     return favs.concat(id);
   }
 
+  function validarBeneficio(r, nombre) {
+    if (!r || !USOS.includes(r.uso)) {
+      return { ok: false, error: 'Indicá si usás ' + nombre + '.' };
+    }
+    if (r.uso !== 'no' && !(Number.isInteger(r.calificacion) && r.calificacion >= 1 && r.calificacion <= 10)) {
+      return { ok: false, error: 'Calificá ' + nombre + ' de 1 a 10.' };
+    }
+    return { ok: true };
+  }
+
   function validarBeneficios(estado) {
     for (const b of BENEFICIOS) {
-      const r = (estado.beneficios || {})[b.id];
-      if (!r || !USOS.includes(r.uso)) {
-        return { ok: false, error: 'Indicá si usás ' + b.nombre + '.' };
-      }
-      if (r.uso !== 'no' && !(Number.isInteger(r.calificacion) && r.calificacion >= 1 && r.calificacion <= 10)) {
-        return { ok: false, error: 'Calificá ' + b.nombre + ' de 1 a 10.' };
-      }
+      const v = validarBeneficio((estado.beneficios || {})[b.id], b.nombre);
+      if (!v.ok) return v;
     }
     return { ok: true };
   }
@@ -94,7 +99,7 @@
     };
   }
 
-  const api = { BENEFICIOS, CATEGORIAS, PREGUNTAS_CONOCIMIENTO, normalizarMail, mailValido, toggleFavorito, validarBeneficios, validarConocimiento, validarEstado, construirPayload };
+  const api = { BENEFICIOS, CATEGORIAS, PREGUNTAS_CONOCIMIENTO, normalizarMail, mailValido, toggleFavorito, validarBeneficio, validarBeneficios, validarConocimiento, validarEstado, construirPayload };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.EncuestaLogic = api;
 })(typeof window !== 'undefined' ? window : this);

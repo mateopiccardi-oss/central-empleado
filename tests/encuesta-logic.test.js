@@ -128,3 +128,15 @@ test('validarEstado acepta calificacion de 1 a 10 y la de conocimiento sigue de 
   k.conocimiento.conoce = 6;
   assert.strictEqual(L.validarEstado(k).ok, false);
 });
+
+test('validarBeneficio valida un solo beneficio y nombra cual falta', () => {
+  assert.strictEqual(L.validarBeneficio({ uso: 'no' }, 'Samshop').ok, true);
+  assert.strictEqual(L.validarBeneficio({ uso: 'si', calificacion: 10 }, 'Samshop').ok, true);
+  const sinUso = L.validarBeneficio({}, 'Samshop');
+  assert.strictEqual(sinUso.ok, false);
+  assert.match(sinUso.error, /Samshop/);
+  const sinNota = L.validarBeneficio({ uso: 'a_veces' }, 'Motorola');
+  assert.strictEqual(sinNota.ok, false);
+  assert.match(sinNota.error, /Motorola/);
+  assert.strictEqual(L.validarBeneficio({ uso: 'si', calificacion: 11 }, 'Motorola').ok, false);
+});
