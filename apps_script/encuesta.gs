@@ -9,6 +9,8 @@ var CONOCIMIENTO_IDS = ['conoce', 'claridad', 'proceso'];
 var USOS = ['si', 'a_veces', 'no'];
 var HOJA = 'Respuestas';
 var PROP_SHEET_ID = 'SHEET_ID';
+// Cambia en cada versión importante; doGet la muestra para verificar qué está publicado.
+var VERSION = '2026-11-25-sheet-propia';
 var MAIL_RE = /^[^@\s]+@movistararena\.com\.ar$/;
 
 function encabezados_() {
@@ -135,5 +137,5 @@ function doPost(e) {
 
 // Abrir el link del script directo en el navegador (GET): solo avisa que está activo.
 function doGet() {
-  return respuesta_({ ok: true, mensaje: 'Servicio de la encuesta de beneficios activo. Completá la encuesta desde la página.' });
+  return respuesta_({ ok: true, version: VERSION, mensaje: 'Servicio de la encuesta de beneficios activo. Completá la encuesta desde la página.' });
 }
