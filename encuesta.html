@@ -136,11 +136,6 @@ h2.title{font-size:30px;margin-bottom:8px}
 .lik{margin-bottom:22px}
 .lik .q{font-weight:500;line-height:1.35}
 
-/* chips */
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
-.chip{padding:11px 15px;border:1px solid var(--b2);border-radius:999px;background:var(--s2);color:var(--mid);font-size:15px;cursor:pointer}
-.chip[aria-pressed="true"]{border-color:var(--ice);background:var(--ice-soft);color:var(--white);font-weight:500}
-
 /* gracias */
 .thanks{text-align:center;padding:14px 0 6px}
 .thanks .ic{width:68px;height:68px;border-radius:50%;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;background:rgba(0,217,138,.1);border:1px solid rgba(0,217,138,.4);color:var(--green);font-size:30px}
@@ -217,22 +212,21 @@ h2.title{font-size:30px;margin-bottom:8px}
       </div>
     </section>
 
-    <!-- 5: propuestas -->
+    <!-- 5: opinión -->
     <section class="step" id="step-5">
-      <h2 class="title">Qué te gustaría tener</h2>
-      <p class="lead">Todo es opcional. Elegí lo que te interese y escribinos lo que quieras.</p>
-      <div class="chips" id="chips-categorias" role="group" aria-label="Categorías de interés"></div>
+      <h2 class="title">Queremos conocer tu opinión</h2>
+      <p class="lead">Contanos en tus palabras. Podés dejar en blanco lo que no quieras responder.</p>
       <div class="field">
-        <label for="input-propuesta">Un beneficio nuevo que te gustaría</label>
-        <textarea id="input-propuesta" maxlength="1000" placeholder="Por ejemplo: descuentos en farmacias"></textarea>
+        <label for="input-agregar">¿Qué beneficio te gustaría que agreguemos?</label>
+        <textarea id="input-agregar" maxlength="1000" placeholder="Por ejemplo: descuentos en farmacias"></textarea>
       </div>
       <div class="field">
-        <label for="input-prescindible">Un beneficio que te sirve poco<span class="hint">O que reemplazarías por otro.</span></label>
-        <textarea id="input-prescindible" maxlength="1000"></textarea>
+        <label for="input-sacar">¿Cuál sacarías?</label>
+        <textarea id="input-sacar" maxlength="1000"></textarea>
       </div>
       <div class="field">
-        <label for="input-comentarios">Cómo mejorar la comunicación o el acceso</label>
-        <textarea id="input-comentarios" maxlength="1000"></textarea>
+        <label for="input-modificar">¿Cuál modificarías y cómo?</label>
+        <textarea id="input-modificar" maxlength="1000"></textarea>
       </div>
       <div class="alert" id="err-5" role="alert"></div>
       <div class="nav">
@@ -270,7 +264,7 @@ const META = {
   'prepaga':          { icon: 'cruz',    desc: 'Cobertura médica para empleados.' },
   'eventos-shows':    { icon: 'estrella', desc: 'Acceso gratis a los shows y sorteo de entradas.' },
 };
-const PASOS = ['Tu mail', 'Beneficios', 'Favoritos', 'Conocimiento', 'Propuestas'];
+const PASOS = ['Tu mail', 'Beneficios', 'Favoritos', 'Conocimiento', 'Opinión'];
 const PALABRAS = ['', 'Muy malo', 'Muy malo', 'Malo', 'Malo', 'Regular', 'Bueno', 'Bueno', 'Muy bueno', 'Muy bueno', 'Excelente'];
 
 const estado = {
@@ -278,10 +272,9 @@ const estado = {
   beneficios: Object.fromEntries(L.BENEFICIOS.map(b => [b.id, {}])),
   conocimiento: {},
   favoritos: [],
-  categorias: [],
-  propuesta: '',
-  prescindible: '',
-  comentarios: '',
+  agregar: '',
+  sacar: '',
+  modificar: '',
 };
 
 const $ = id => document.getElementById(id);
@@ -420,25 +413,6 @@ function renderConocimiento() {
   });
 }
 
-/* ── Paso 5: categorías ── */
-function renderCategorias() {
-  const cont = $('chips-categorias');
-  cont.innerHTML = '';
-  L.CATEGORIAS.forEach(c => {
-    const on = estado.categorias.includes(c.id);
-    const chip = document.createElement('button');
-    chip.type = 'button';
-    chip.className = 'chip';
-    chip.textContent = c.nombre;
-    chip.setAttribute('aria-pressed', on);
-    chip.addEventListener('click', () => {
-      estado.categorias = on ? estado.categorias.filter(x => x !== c.id) : estado.categorias.concat(c.id);
-      renderCategorias();
-    });
-    cont.appendChild(chip);
-  });
-}
-
 /* ── Navegación ── */
 $('btn-1').addEventListener('click', () => {
   clearErr('err-1');
@@ -454,7 +428,6 @@ $('btn-4').addEventListener('click', () => {
   clearErr('err-4');
   const v = L.validarConocimiento(estado);
   if (!v.ok) { showErr('err-4', v.error); return; }
-  renderCategorias();
   showStep(5);
 });
 
@@ -464,9 +437,9 @@ document.querySelectorAll('[data-volver]').forEach(b =>
 
 async function enviar() {
   clearErr('err-5');
-  estado.propuesta = $('input-propuesta').value;
-  estado.prescindible = $('input-prescindible').value;
-  estado.comentarios = $('input-comentarios').value;
+  estado.agregar = $('input-agregar').value;
+  estado.sacar = $('input-sacar').value;
+  estado.modificar = $('input-modificar').value;
   const v = L.validarEstado(estado);
   if (!v.ok) { showErr('err-5', v.error); return; }
   const btn = $('btn-5');

@@ -67,3 +67,6 @@ Se **fusionan** `sorteo-entradas` y `eventos-shows` en uno solo: `eventos-shows`
 
 ## Cambio aprobado el 2026-11-25 (lista vertical)
 A pedido del usuario ("de arriba para abajo al votar") el paso de beneficios vuelve a ser **una sola pantalla con los 9 beneficios en lista vertical**, en vez de uno por pantalla. Cada tarjeta lleva logo/ícono, "¿Lo usás?" y la escala 1–10 horizontal (aparece si lo usa). Un contador "Respondiste N de 9" se actualiza en vivo, y si falta alguno, la página lleva a esa tarjeta y la marca en rojo. `validarBeneficios` devuelve el `id` del primero incompleto.
+
+## Cambio aprobado el 2026-11-25 (último paso: opinión)
+El paso 5 se titula **"Queremos conocer tu opinión"** y junta tres preguntas abiertas y opcionales (máx. 1000 caracteres): `agregar` ("¿Qué beneficio te gustaría que agreguemos?"), `sacar` ("¿Cuál sacarías?") y `modificar` ("¿Cuál modificarías y cómo?"). Reemplazan a las categorías, la propuesta, el "prescindible" y los comentarios, que se eliminaron. Columnas finales de la hoja: `…, favoritos, agregar, sacar, modificar`.

@@ -3,7 +3,6 @@
 // y se despliega como aplicación web.
 
 var BENEFICIO_IDS = ['social-lunch', 'samshop', 'club-beneficios', 'arcor', 'molinos', 'sportclub', 'motorola', 'prepaga', 'eventos-shows'];
-var CATEGORIA_IDS = ['gastronomia', 'salud', 'educacion', 'viajes', 'otros'];
 var CONOCIMIENTO_IDS = ['conoce', 'claridad', 'proceso'];
 var USOS = ['si', 'a_veces', 'no'];
 var HOJA = 'Respuestas';
@@ -13,7 +12,7 @@ function encabezados_() {
   var h = ['fecha', 'mail'];
   BENEFICIO_IDS.forEach(function (id) { h.push(id + '_uso', id + '_calificacion'); });
   CONOCIMIENTO_IDS.forEach(function (id) { h.push('conocimiento_' + id); });
-  h.push('favoritos', 'categorias', 'propuesta', 'prescindible', 'comentarios');
+  h.push('favoritos', 'agregar', 'sacar', 'modificar');
   return h;
 }
 
@@ -66,10 +65,9 @@ function construirFila_(d, mail) {
   }
   fila.push(
     filtrarIds_(d.favoritos, BENEFICIO_IDS, 3).join(', '),
-    filtrarIds_(d.categorias, CATEGORIA_IDS, CATEGORIA_IDS.length).join(', '),
-    sanitizar_(String(d.propuesta || '').slice(0, 1000)),
-    sanitizar_(String(d.prescindible || '').slice(0, 1000)),
-    sanitizar_(String(d.comentarios || '').slice(0, 1000))
+    sanitizar_(String(d.agregar || '').slice(0, 1000)),
+    sanitizar_(String(d.sacar || '').slice(0, 1000)),
+    sanitizar_(String(d.modificar || '').slice(0, 1000))
   );
   return fila;
 }

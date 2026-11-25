@@ -11,14 +11,6 @@
     { id: 'eventos-shows', nombre: 'Participación en eventos y shows' },
   ];
 
-  const CATEGORIAS = [
-    { id: 'gastronomia', nombre: 'Gastronomía' },
-    { id: 'salud', nombre: 'Salud y bienestar' },
-    { id: 'educacion', nombre: 'Educación' },
-    { id: 'viajes', nombre: 'Viajes' },
-    { id: 'otros', nombre: 'Otros' },
-  ];
-
   const PREGUNTAS_CONOCIMIENTO = [
     { id: 'conoce', texto: 'Conozco en detalle los beneficios que ofrece la empresa.' },
     { id: 'claridad', texto: 'Sé cómo acceder a cada beneficio y la información es clara.' },
@@ -93,14 +85,13 @@
       beneficios,
       conocimiento,
       favoritos: estado.favoritos.slice(),
-      categorias: estado.categorias.slice(),
-      propuesta: texto(estado.propuesta),
-      prescindible: texto(estado.prescindible),
-      comentarios: texto(estado.comentarios),
+      agregar: texto(estado.agregar),
+      sacar: texto(estado.sacar),
+      modificar: texto(estado.modificar),
     };
   }
 
-  const api = { BENEFICIOS, CATEGORIAS, PREGUNTAS_CONOCIMIENTO, normalizarMail, mailValido, toggleFavorito, validarBeneficio, validarBeneficios, validarConocimiento, validarEstado, construirPayload };
+  const api = { BENEFICIOS, PREGUNTAS_CONOCIMIENTO, normalizarMail, mailValido, toggleFavorito, validarBeneficio, validarBeneficios, validarConocimiento, validarEstado, construirPayload };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.EncuestaLogic = api;
 })(typeof window !== 'undefined' ? window : this);

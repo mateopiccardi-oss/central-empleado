@@ -44,10 +44,9 @@ const payloadBase = (extra = {}) => ({
   beneficios: Object.fromEntries(L.BENEFICIOS.map(b => [b.id, { uso: 'si', calificacion: 4 }])),
   conocimiento: { conoce: 5, claridad: 3, proceso: 4 },
   favoritos: ['samshop', 'arcor'],
-  categorias: ['salud', 'viajes'],
-  propuesta: 'Farmacias',
-  prescindible: 'Ninguno',
-  comentarios: 'Mas difusion',
+  agregar: 'Farmacias',
+  sacar: 'Ninguno',
+  modificar: 'Mas difusion',
   ...extra,
 });
 
@@ -57,11 +56,11 @@ test('guarda una respuesta valida con encabezados y favoritos unidos', () => {
   assert.strictEqual(filas.length, 2);
   const h = Array.from(filas[0]); // los arrays de vm son de otro realm
   assert.deepStrictEqual(h.slice(0, 4), ['fecha', 'mail', 'social-lunch_uso', 'social-lunch_calificacion']);
-  assert.deepStrictEqual(h.slice(-8), ['conocimiento_conoce', 'conocimiento_claridad', 'conocimiento_proceso',
-    'favoritos', 'categorias', 'propuesta', 'prescindible', 'comentarios']);
+  assert.deepStrictEqual(h.slice(-7), ['conocimiento_conoce', 'conocimiento_claridad', 'conocimiento_proceso',
+    'favoritos', 'agregar', 'sacar', 'modificar']);
   assert.strictEqual(filas[1][h.indexOf('mail')], 'ana@movistararena.com.ar');
   assert.strictEqual(filas[1][h.indexOf('favoritos')], 'samshop, arcor');
-  assert.strictEqual(filas[1][h.indexOf('categorias')], 'salud, viajes');
+  assert.strictEqual(h.includes('categorias') || h.includes('comentarios') || h.includes('propuesta'), false);
 });
 
 test('rechaza mails de otro dominio y dominios parecidos', () => {
@@ -76,9 +75,9 @@ test('rechaza mails de otro dominio y dominios parecidos', () => {
 test('reenviar con el mismo mail en otro formato reemplaza la fila', () => {
   const { filas, enviar } = cargar();
   enviar(payloadBase());
-  enviar(payloadBase({ mail: ' ANA@MovistarArena.com.ar ', propuesta: 'Gimnasio' }));
+  enviar(payloadBase({ mail: ' ANA@MovistarArena.com.ar ', agregar: 'Gimnasio' }));
   assert.strictEqual(filas.length, 2);
-  assert.strictEqual(filas[1][filas[0].indexOf('propuesta')], 'Gimnasio');
+  assert.strictEqual(filas[1][filas[0].indexOf('agregar')], 'Gimnasio');
 });
 
 test('otro mail agrega una fila nueva', () => {
@@ -91,8 +90,8 @@ test('otro mail agrega una fila nueva', () => {
 test('texto que empieza con = + - @ se guarda como texto literal', () => {
   for (const t of ['=1+1', '+54', '-2', '@x']) {
     const { filas, enviar } = cargar();
-    enviar(payloadBase({ propuesta: t }));
-    assert.strictEqual(filas[1][filas[0].indexOf('propuesta')], "'" + t, t);
+    enviar(payloadBase({ agregar: t }));
+    assert.strictEqual(filas[1][filas[0].indexOf('agregar')], "'" + t, t);
   }
 });
 
@@ -108,15 +107,13 @@ test('rechaza datos invalidos: uso desconocido, calificacion fuera de rango, acc
   assert.strictEqual(filas.length, 0);
 });
 
-test('favoritos y categorias solo guardan ids conocidos, sin repetidos, maximo 3 favoritos', () => {
+test('favoritos solo guarda ids conocidos, sin repetidos, maximo 3', () => {
   const { filas, enviar } = cargar();
   enviar(payloadBase({
     favoritos: ['=IMAGE("x")', 'samshop', 'samshop', 'arcor', 'molinos', 'motorola'],
-    categorias: ['+cmd', 'salud', 'salud', 'viajes'],
   }));
   const h = Array.from(filas[0]);
   assert.strictEqual(filas[1][h.indexOf('favoritos')], 'samshop, arcor, molinos');
-  assert.strictEqual(filas[1][h.indexOf('categorias')], 'salud, viajes');
 });
 
 test('hace flush antes de soltar el lock para que un reenvio rapido vea la fila', () => {
@@ -125,15 +122,15 @@ test('hace flush antes de soltar el lock para que un reenvio rapido vea la fila'
   assert.deepStrictEqual(Array.from(eventos), ['flush', 'release']);
 });
 
-test('guarda conocimiento, prescindible y comentarios', () => {
+test('guarda conocimiento, agregar, sacar y modificar', () => {
   const { filas, enviar } = cargar();
   enviar(payloadBase());
   const h = Array.from(filas[0]);
   assert.deepStrictEqual(
     ['conocimiento_conoce', 'conocimiento_claridad', 'conocimiento_proceso'].map(c => filas[1][h.indexOf(c)]),
     [5, 3, 4]);
-  assert.strictEqual(filas[1][h.indexOf('prescindible')], 'Ninguno');
-  assert.strictEqual(filas[1][h.indexOf('comentarios')], 'Mas difusion');
+  assert.strictEqual(filas[1][h.indexOf('sacar')], 'Ninguno');
+  assert.strictEqual(filas[1][h.indexOf('modificar')], 'Mas difusion');
 });
 
 test('rechaza conocimiento ausente o fuera de rango', () => {
@@ -144,12 +141,12 @@ test('rechaza conocimiento ausente o fuera de rango', () => {
   assert.strictEqual(filas.length, 0);
 });
 
-test('prescindible y comentarios que empiezan con = se guardan como texto', () => {
+test('sacar y modificar que empiezan con = se guardan como texto', () => {
   const { filas, enviar } = cargar();
-  enviar(payloadBase({ prescindible: '=1+1', comentarios: '@x' }));
+  enviar(payloadBase({ sacar: '=1+1', modificar: '@x' }));
   const h = Array.from(filas[0]);
-  assert.strictEqual(filas[1][h.indexOf('prescindible')], "'=1+1");
-  assert.strictEqual(filas[1][h.indexOf('comentarios')], "'@x");
+  assert.strictEqual(filas[1][h.indexOf('sacar')], "'=1+1");
+  assert.strictEqual(filas[1][h.indexOf('modificar')], "'@x");
 });
 
 test('acepta calificacion 10 en beneficios; conocimiento sigue limitado a 5', () => {

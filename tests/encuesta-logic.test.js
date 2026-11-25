@@ -7,10 +7,9 @@ const estadoBase = () => ({
   beneficios: Object.fromEntries(L.BENEFICIOS.map(b => [b.id, { uso: 'no' }])),
   conocimiento: { conoce: 4, claridad: 4, proceso: 4 },
   favoritos: [],
-  categorias: [],
-  propuesta: '',
-  prescindible: '',
-  comentarios: '',
+  agregar: '',
+  sacar: '',
+  modificar: '',
 });
 
 test('mailValido acepta mail corporativo con espacios y mayusculas', () => {
@@ -63,18 +62,18 @@ test('validarEstado rechaza beneficio sin uso y mail invalido', () => {
   assert.strictEqual(L.validarEstado(f).ok, false);
 });
 
-test('construirPayload normaliza mail, anula calificacion de "no" y recorta propuesta', () => {
+test('construirPayload normaliza mail, anula calificacion de "no" y recorta agregar', () => {
   const e = estadoBase();
   e.mail = ' Ana@MovistarArena.com.ar ';
   e.beneficios.sportclub = { uso: 'si', calificacion: 5 };
   e.beneficios.arcor = { uso: 'no', calificacion: 4 };
-  e.propuesta = '  ' + 'x'.repeat(1500) + '  ';
+  e.agregar = '  ' + 'x'.repeat(1500) + '  ';
   const p = L.construirPayload(e);
   assert.strictEqual(p.action, 'enviar');
   assert.strictEqual(p.mail, 'ana@movistararena.com.ar');
   assert.strictEqual(p.beneficios.sportclub.calificacion, 5);
   assert.strictEqual(p.beneficios.arcor.calificacion, null);
-  assert.strictEqual(p.propuesta.length, 1000);
+  assert.strictEqual(p.agregar.length, 1000);
 });
 
 test('PREGUNTAS_CONOCIMIENTO define conoce, claridad y proceso', () => {
@@ -93,14 +92,14 @@ test('validarEstado exige las 3 preguntas de conocimiento con 1 a 5', () => {
   assert.strictEqual(L.validarEstado(nada).ok, false);
 });
 
-test('construirPayload incluye conocimiento y recorta prescindible y comentarios a 1000', () => {
+test('construirPayload incluye conocimiento y recorta sacar y modificar a 1000', () => {
   const e = estadoBase();
-  e.prescindible = '  ' + 'a'.repeat(1500);
-  e.comentarios = ' hola ';
+  e.sacar = '  ' + 'a'.repeat(1500);
+  e.modificar = ' hola ';
   const p = L.construirPayload(e);
   assert.deepStrictEqual(p.conocimiento, { conoce: 4, claridad: 4, proceso: 4 });
-  assert.strictEqual(p.prescindible.length, 1000);
-  assert.strictEqual(p.comentarios, 'hola');
+  assert.strictEqual(p.sacar.length, 1000);
+  assert.strictEqual(p.modificar, 'hola');
 });
 
 test('validarBeneficios no exige el conocimiento (paso 2 viene antes)', () => {
@@ -161,4 +160,13 @@ test('validarBeneficios devuelve el id del primer beneficio incompleto', () => {
   const v = L.validarBeneficios(e);
   assert.strictEqual(v.ok, false);
   assert.strictEqual(v.id, 'samshop');
+});
+
+test('construirPayload ya no incluye categorias ni comentarios, y trae agregar, sacar y modificar', () => {
+  const p = L.construirPayload(estadoBase());
+  assert.deepStrictEqual(
+    ['agregar', 'sacar', 'modificar'].map(k => k in p), [true, true, true]);
+  assert.strictEqual('categorias' in p, false);
+  assert.strictEqual('comentarios' in p, false);
+  assert.strictEqual(L.CATEGORIAS, undefined);
 });
