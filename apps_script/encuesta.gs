@@ -2,7 +2,7 @@
 // Se pega en Extensiones > Apps Script de la Google Sheet que guarda las respuestas
 // y se despliega como aplicación web.
 
-var BENEFICIO_IDS = ['social-lunch', 'samshop', 'club-beneficios', 'arcor', 'molinos', 'sportclub', 'motorola', 'prepaga', 'sorteo-entradas', 'eventos-shows'];
+var BENEFICIO_IDS = ['social-lunch', 'samshop', 'club-beneficios', 'arcor', 'molinos', 'sportclub', 'motorola', 'prepaga', 'eventos-shows'];
 var CATEGORIA_IDS = ['gastronomia', 'salud', 'educacion', 'viajes', 'otros'];
 var CONOCIMIENTO_IDS = ['conoce', 'claridad', 'proceso'];
 var USOS = ['si', 'a_veces', 'no'];

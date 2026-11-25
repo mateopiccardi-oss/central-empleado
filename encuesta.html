@@ -257,8 +257,7 @@ const META = {
   'sportclub':       { img: 'sportclub.png',       desc: '85% subsidiado. Online y Nutrición gratis.' },
   'motorola':        { img: 'motorola.png',        desc: 'Descuentos exclusivos en productos.' },
   'prepaga':          { icon: 'cruz',    desc: 'Cobertura médica para empleados.' },
-  'sorteo-entradas':  { icon: 'ticket',  desc: 'Sorteos de entradas a los shows de Movistar Arena.' },
-  'eventos-shows':    { icon: 'estrella', desc: 'Acceso gratis a los shows.' },
+  'eventos-shows':    { icon: 'estrella', desc: 'Acceso gratis a los shows y sorteo de entradas.' },
 };
 const PASOS = ['Tu mail', 'Beneficios', 'Favoritos', 'Conocimiento', 'Propuestas'];
 const PALABRAS = ['', 'Muy malo', 'Muy malo', 'Malo', 'Malo', 'Regular', 'Bueno', 'Bueno', 'Muy bueno', 'Muy bueno', 'Excelente'];
@@ -279,7 +278,6 @@ const $ = id => document.getElementById(id);
 const ICONOS = {
   cruz: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
   estrella: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
-  ticket: '<path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/>',
 };
 const tile = id => META[id].img
   ? `<div class="tile"><img src="encuesta-img/${META[id].img}" alt=""></div>`

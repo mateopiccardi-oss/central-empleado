@@ -61,3 +61,6 @@ Tras repasar los beneficios uno por uno con el usuario: se mantienen Social Lunc
 
 ## Cambio aprobado el 2026-11-25 (lista de beneficios, segunda ronda)
 Se **saca** `adelanto-haberes` (Adelanto de haberes) y se **agrega** `eventos-shows` ("Participación en eventos y shows", descripción: "Acceso gratis a los shows.") al final. Lista vigente (10), en orden: social-lunch, samshop, club-beneficios, arcor, molinos, sportclub, motorola, prepaga, sorteo-entradas, eventos-shows. Este beneficio lleva un ícono de estrella (sin logo).
+
+## Cambio aprobado el 2026-11-25 (fusión de beneficios)
+Se **fusionan** `sorteo-entradas` y `eventos-shows` en uno solo: `eventos-shows`, "Participación en eventos y shows", descripción "Acceso gratis a los shows y sorteo de entradas." (ícono de estrella). Lista vigente (9), en orden: social-lunch, samshop, club-beneficios, arcor, molinos, sportclub, motorola, prepaga, eventos-shows.
