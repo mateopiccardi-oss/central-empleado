@@ -3,6 +3,7 @@
 // y se despliega como aplicación web.
 
 var BENEFICIO_IDS = ['social-lunch', 'samshop', 'club-beneficios', 'arcor', 'molinos', 'sportclub', 'motorola', 'medialunas'];
+var CATEGORIA_IDS = ['gastronomia', 'salud', 'educacion', 'viajes', 'otros'];
 var USOS = ['si', 'a_veces', 'no'];
 var HOJA = 'Respuestas';
 var MAIL_RE = /^[^@\s]+@movistararena\.com\.ar$/;
@@ -34,6 +35,15 @@ function asegurarHoja_() {
   return hoja;
 }
 
+// Deja solo ids conocidos, sin repetidos, en el orden recibido.
+function filtrarIds_(lista, validos, max) {
+  var out = [];
+  (Array.isArray(lista) ? lista : []).forEach(function (x) {
+    if (validos.indexOf(x) !== -1 && out.indexOf(x) === -1) out.push(x);
+  });
+  return out.slice(0, max);
+}
+
 function estrellasValidas_(uso, e) {
   if (uso === 'no') return e === null || e === undefined;
   return typeof e === 'number' && e % 1 === 0 && e >= 1 && e <= 5;
@@ -47,8 +57,8 @@ function construirFila_(d, mail) {
     fila.push(b.uso, b.uso === 'no' ? '' : b.estrellas);
   }
   fila.push(
-    (Array.isArray(d.favoritos) ? d.favoritos.slice(0, 3) : []).join(', '),
-    (Array.isArray(d.categorias) ? d.categorias : []).join(', '),
+    filtrarIds_(d.favoritos, BENEFICIO_IDS, 3).join(', '),
+    filtrarIds_(d.categorias, CATEGORIA_IDS, CATEGORIA_IDS.length).join(', '),
     sanitizar_(String(d.propuesta || '').slice(0, 1000))
   );
   return fila;
@@ -80,6 +90,7 @@ function doPost(e) {
     }
     if (destino) hoja.getRange(destino, 1, 1, fila.length).setValues([fila]);
     else hoja.appendRow(fila);
+    SpreadsheetApp.flush(); // confirmar escrituras antes de soltar el lock
   } finally {
     lock.releaseLock();
   }

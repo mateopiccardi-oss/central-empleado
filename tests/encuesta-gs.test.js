@@ -8,6 +8,7 @@ const L = require('../encuesta-logic.js');
 // Carga encuesta.gs con una planilla simulada en memoria.
 function cargar() {
   const filas = []; // filas[0] = encabezados
+  const eventos = [];
   const sheet = {
     getLastRow: () => filas.length,
     appendRow: r => { filas.push(r.slice()); },
@@ -22,8 +23,8 @@ function cargar() {
     insertSheet: () => { hojaCreada = true; return sheet; },
   };
   const ctx = {
-    SpreadsheetApp: { getActiveSpreadsheet: () => ss },
-    LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
+    SpreadsheetApp: { getActiveSpreadsheet: () => ss, flush: () => { eventos.push('flush'); } },
+    LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() { eventos.push('release'); } }) },
     ContentService: {
       MimeType: { JSON: 'json' },
       createTextOutput: t => ({ texto: t, setMimeType() { return this; } }),
@@ -33,7 +34,7 @@ function cargar() {
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'apps_script', 'encuesta.gs'), 'utf8'), ctx);
   const enviar = payload => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify(payload) } }).texto);
-  return { filas, enviar };
+  return { filas, enviar, eventos };
 }
 
 const payloadBase = (extra = {}) => ({
@@ -100,4 +101,21 @@ test('rechaza datos invalidos: uso desconocido, estrellas fuera de rango, accion
   assert.strictEqual(enviar(malEstrellas).ok, false);
   assert.strictEqual(enviar(payloadBase({ action: 'otra' })).ok, false);
   assert.strictEqual(filas.length, 0);
+});
+
+test('favoritos y categorias solo guardan ids conocidos, sin repetidos, maximo 3 favoritos', () => {
+  const { filas, enviar } = cargar();
+  enviar(payloadBase({
+    favoritos: ['=IMAGE("x")', 'samshop', 'samshop', 'arcor', 'molinos', 'motorola'],
+    categorias: ['+cmd', 'salud', 'salud', 'viajes'],
+  }));
+  const h = Array.from(filas[0]);
+  assert.strictEqual(filas[1][h.indexOf('favoritos')], 'samshop, arcor, molinos');
+  assert.strictEqual(filas[1][h.indexOf('categorias')], 'salud, viajes');
+});
+
+test('hace flush antes de soltar el lock para que un reenvio rapido vea la fila', () => {
+  const { enviar, eventos } = cargar();
+  enviar(payloadBase());
+  assert.deepStrictEqual(Array.from(eventos), ['flush', 'release']);
 });
