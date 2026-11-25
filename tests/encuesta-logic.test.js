@@ -5,9 +5,12 @@ const L = require('../encuesta-logic.js');
 const estadoBase = () => ({
   mail: 'ana@movistararena.com.ar',
   beneficios: Object.fromEntries(L.BENEFICIOS.map(b => [b.id, { uso: 'no' }])),
+  conocimiento: { conoce: 4, claridad: 4, proceso: 4 },
   favoritos: [],
   categorias: [],
   propuesta: '',
+  prescindible: '',
+  comentarios: '',
 });
 
 test('mailValido acepta mail corporativo con espacios y mayusculas', () => {
@@ -72,4 +75,45 @@ test('construirPayload normaliza mail, anula estrellas de "no" y recorta propues
   assert.strictEqual(p.beneficios.sportclub.estrellas, 5);
   assert.strictEqual(p.beneficios.arcor.estrellas, null);
   assert.strictEqual(p.propuesta.length, 1000);
+});
+
+test('PREGUNTAS_CONOCIMIENTO define conoce, claridad y proceso', () => {
+  assert.deepStrictEqual(L.PREGUNTAS_CONOCIMIENTO.map(p => p.id), ['conoce', 'claridad', 'proceso']);
+});
+
+test('validarEstado exige las 3 preguntas de conocimiento con 1 a 5', () => {
+  const sin = estadoBase();
+  delete sin.conocimiento.proceso;
+  assert.strictEqual(L.validarEstado(sin).ok, false);
+  const malo = estadoBase();
+  malo.conocimiento.conoce = 6;
+  assert.strictEqual(L.validarEstado(malo).ok, false);
+  const nada = estadoBase();
+  delete nada.conocimiento;
+  assert.strictEqual(L.validarEstado(nada).ok, false);
+});
+
+test('construirPayload incluye conocimiento y recorta prescindible y comentarios a 1000', () => {
+  const e = estadoBase();
+  e.prescindible = '  ' + 'a'.repeat(1500);
+  e.comentarios = ' hola ';
+  const p = L.construirPayload(e);
+  assert.deepStrictEqual(p.conocimiento, { conoce: 4, claridad: 4, proceso: 4 });
+  assert.strictEqual(p.prescindible.length, 1000);
+  assert.strictEqual(p.comentarios, 'hola');
+});
+
+test('validarBeneficios no exige el conocimiento (paso 2 viene antes)', () => {
+  const e = estadoBase();
+  e.conocimiento = {};
+  assert.strictEqual(L.validarBeneficios(e).ok, true);
+  e.beneficios.samshop = { uso: 'si' };
+  assert.strictEqual(L.validarBeneficios(e).ok, false);
+});
+
+test('validarConocimiento falla si falta una afirmacion y pasa si estan las 3', () => {
+  const e = estadoBase();
+  assert.strictEqual(L.validarConocimiento(e).ok, true);
+  e.conocimiento = { conoce: 3 };
+  assert.strictEqual(L.validarConocimiento(e).ok, false);
 });

@@ -41,9 +41,12 @@ const payloadBase = (extra = {}) => ({
   action: 'enviar',
   mail: 'ana@movistararena.com.ar',
   beneficios: Object.fromEntries(L.BENEFICIOS.map(b => [b.id, { uso: 'si', estrellas: 4 }])),
+  conocimiento: { conoce: 5, claridad: 3, proceso: 4 },
   favoritos: ['samshop', 'arcor'],
   categorias: ['salud', 'viajes'],
   propuesta: 'Farmacias',
+  prescindible: 'Ninguno',
+  comentarios: 'Mas difusion',
   ...extra,
 });
 
@@ -53,7 +56,8 @@ test('guarda una respuesta valida con encabezados y favoritos unidos', () => {
   assert.strictEqual(filas.length, 2);
   const h = Array.from(filas[0]); // los arrays de vm son de otro realm
   assert.deepStrictEqual(h.slice(0, 4), ['fecha', 'mail', 'social-lunch_uso', 'social-lunch_estrellas']);
-  assert.deepStrictEqual(h.slice(-3), ['favoritos', 'categorias', 'propuesta']);
+  assert.deepStrictEqual(h.slice(-8), ['conocimiento_conoce', 'conocimiento_claridad', 'conocimiento_proceso',
+    'favoritos', 'categorias', 'propuesta', 'prescindible', 'comentarios']);
   assert.strictEqual(filas[1][h.indexOf('mail')], 'ana@movistararena.com.ar');
   assert.strictEqual(filas[1][h.indexOf('favoritos')], 'samshop, arcor');
   assert.strictEqual(filas[1][h.indexOf('categorias')], 'salud, viajes');
@@ -118,4 +122,31 @@ test('hace flush antes de soltar el lock para que un reenvio rapido vea la fila'
   const { enviar, eventos } = cargar();
   enviar(payloadBase());
   assert.deepStrictEqual(Array.from(eventos), ['flush', 'release']);
+});
+
+test('guarda conocimiento, prescindible y comentarios', () => {
+  const { filas, enviar } = cargar();
+  enviar(payloadBase());
+  const h = Array.from(filas[0]);
+  assert.deepStrictEqual(
+    ['conocimiento_conoce', 'conocimiento_claridad', 'conocimiento_proceso'].map(c => filas[1][h.indexOf(c)]),
+    [5, 3, 4]);
+  assert.strictEqual(filas[1][h.indexOf('prescindible')], 'Ninguno');
+  assert.strictEqual(filas[1][h.indexOf('comentarios')], 'Mas difusion');
+});
+
+test('rechaza conocimiento ausente o fuera de rango', () => {
+  const { filas, enviar } = cargar();
+  assert.strictEqual(enviar(payloadBase({ conocimiento: { conoce: 5, claridad: 3 } })).ok, false);
+  assert.strictEqual(enviar(payloadBase({ conocimiento: { conoce: 0, claridad: 3, proceso: 4 } })).ok, false);
+  assert.strictEqual(enviar(payloadBase({ conocimiento: undefined })).ok, false);
+  assert.strictEqual(filas.length, 0);
+});
+
+test('prescindible y comentarios que empiezan con = se guardan como texto', () => {
+  const { filas, enviar } = cargar();
+  enviar(payloadBase({ prescindible: '=1+1', comentarios: '@x' }));
+  const h = Array.from(filas[0]);
+  assert.strictEqual(filas[1][h.indexOf('prescindible')], "'=1+1");
+  assert.strictEqual(filas[1][h.indexOf('comentarios')], "'@x");
 });

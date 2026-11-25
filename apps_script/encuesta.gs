@@ -4,6 +4,7 @@
 
 var BENEFICIO_IDS = ['social-lunch', 'samshop', 'club-beneficios', 'arcor', 'molinos', 'sportclub', 'motorola', 'medialunas'];
 var CATEGORIA_IDS = ['gastronomia', 'salud', 'educacion', 'viajes', 'otros'];
+var CONOCIMIENTO_IDS = ['conoce', 'claridad', 'proceso'];
 var USOS = ['si', 'a_veces', 'no'];
 var HOJA = 'Respuestas';
 var MAIL_RE = /^[^@\s]+@movistararena\.com\.ar$/;
@@ -11,7 +12,8 @@ var MAIL_RE = /^[^@\s]+@movistararena\.com\.ar$/;
 function encabezados_() {
   var h = ['fecha', 'mail'];
   BENEFICIO_IDS.forEach(function (id) { h.push(id + '_uso', id + '_estrellas'); });
-  h.push('favoritos', 'categorias', 'propuesta');
+  CONOCIMIENTO_IDS.forEach(function (id) { h.push('conocimiento_' + id); });
+  h.push('favoritos', 'categorias', 'propuesta', 'prescindible', 'comentarios');
   return h;
 }
 
@@ -56,10 +58,17 @@ function construirFila_(d, mail) {
     if (!b || USOS.indexOf(b.uso) === -1 || !estrellasValidas_(b.uso, b.estrellas)) return null;
     fila.push(b.uso, b.uso === 'no' ? '' : b.estrellas);
   }
+  for (var j = 0; j < CONOCIMIENTO_IDS.length; j++) {
+    var v = d.conocimiento && d.conocimiento[CONOCIMIENTO_IDS[j]];
+    if (!estrellasValidas_('si', v)) return null;
+    fila.push(v);
+  }
   fila.push(
     filtrarIds_(d.favoritos, BENEFICIO_IDS, 3).join(', '),
     filtrarIds_(d.categorias, CATEGORIA_IDS, CATEGORIA_IDS.length).join(', '),
-    sanitizar_(String(d.propuesta || '').slice(0, 1000))
+    sanitizar_(String(d.propuesta || '').slice(0, 1000)),
+    sanitizar_(String(d.prescindible || '').slice(0, 1000)),
+    sanitizar_(String(d.comentarios || '').slice(0, 1000))
   );
   return fila;
 }

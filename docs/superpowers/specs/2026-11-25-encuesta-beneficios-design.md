@@ -1,0 +1,51 @@
+# Encuesta de beneficios — diseño
+
+## Intención
+Que los empleados de Movistar Arena (a través de la Central del Empleado) evalúen los beneficios actuales, marquen cuáles valoran más y propongan beneficios nuevos. El resultado le sirve a quien gestiona los beneficios para decidir qué mantener, mejorar o sumar.
+
+## Objetivos
+- Evaluar los 8 beneficios actuales: Social Lunch, Samshop, Club de Beneficios, Arcor en Casa, Tienda Molinos, SportClub, Motorola, Las Medialunas del Abuelo.
+- Relevar los favoritos (elegir hasta 3).
+- Recoger propuestas de beneficios nuevos (texto libre + categorías para tildar).
+- Una respuesta por mail corporativo.
+
+## No objetivos / anti-objetivos
+- No verificar que el mail sea realmente de quien lo escribe (limitación de una página estática; se acepta).
+- No es anónima: el mail queda guardado con la respuesta.
+- No tocar `index.html` más allá, a lo sumo, de un link a la encuesta (a decidir con el usuario al final).
+- Fracaso: que se pueda enviar con un mail ajeno al dominio, o que una persona duplique respuestas.
+
+## Restricciones
+- Sitio estático en Netlify con deploy manual: copiar a `public/` y `netlify deploy --prod --dir=public` (nunca `--dir=.`).
+- Mismo estilo visual y mismo mecanismo de guardado que `formulario_inscripcion.html` (Google Apps Script + Google Sheet).
+
+## Enfoques considerados
+- **A) Página propia + Apps Script + Sheet (elegido por el usuario).** Coherente con el sitio, respuestas en una Sheet propia; requiere desplegar un script y el mail no queda verificado.
+- B) Google Forms enlazado: más rápido y con mail verificado, pero no se ve como el sitio y es menos flexible.
+- C) Sección dentro de `index.html`: descartado (archivo de 460 KB, mezcla responsabilidades).
+
+## Diseño
+**Página `encuesta.html`**, un solo flujo en pasos, pensado para celular:
+1. Mail corporativo (valida formato y que termine en `@movistararena.com.ar`).
+2. Por cada beneficio: "¿Lo usás?" (sí / a veces / no) y calificación de 1 a 5 estrellas.
+3. Elegir hasta 3 favoritos.
+4. Propuestas: categorías para tildar (gastronomía, salud y bienestar, educación, viajes, otros) y texto libre.
+5. Pantalla de gracias.
+
+**Backend (Apps Script)**: recibe el envío por POST y escribe una fila en la hoja "Respuestas" con: fecha, mail, uso y estrellas de cada beneficio, favoritos, categorías, propuesta. Si el mail ya existe, reemplaza esa fila. El script rechaza mails fuera del dominio.
+
+## Mis decisiones (a revisar)
+- Escala de 1 a 5 estrellas, máximo 3 favoritos y las categorías de arriba.
+- Encuesta en pasos, no en una sola pantalla larga.
+- El código del Apps Script lo escribo yo; el usuario lo pega y lo despliega una vez y me pasa la URL.
+- Resumen de resultados fuera de alcance por ahora (se mira directo en la Sheet).
+
+## Lo que queda al implementador
+Textos exactos, validaciones de detalle, manejo de errores de red y diseño fino de los componentes.
+
+## Cambio aprobado el 2026-11-25 (después del diseño original)
+A partir de un modelo de encuesta que aportó el usuario, se suman tres preguntas. Se descartó la pregunta de retención (la encuesta no es anónima) y las secciones del modelo que ya cubría la calificación por beneficio.
+- **Paso nuevo "Conocimiento"** (paso 4 de 5): tres afirmaciones de 1 a 5, todas obligatorias: `conoce` ("Conozco en detalle los beneficios que ofrece la empresa."), `claridad` ("Sé cómo acceder a cada beneficio y la información es clara."), `proceso` ("El proceso para usar los beneficios es simple y ágil.").
+- **Paso final** suma dos textos libres opcionales (máx. 1000 caracteres): `prescindible` (beneficio que sirve poco o se reemplazaría) y `comentarios`.
+- **Hoja "Respuestas"**: columnas nuevas `conocimiento_conoce`, `conocimiento_claridad`, `conocimiento_proceso` (antes de `favoritos`) y `prescindible`, `comentarios` (al final).
+- Flujo resultante: mail → beneficios → favoritos → conocimiento → propuestas → gracias.

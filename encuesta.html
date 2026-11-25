@@ -77,6 +77,15 @@ body{
 .stars button.on{color:var(--amber)}
 .stars button:focus-visible{outline:2px solid var(--ice2);border-radius:4px}
 
+/* escala 1-5 */
+.lik{margin-bottom:16px}
+.lik-q{font-size:14px;color:var(--gray1);line-height:1.4;margin-bottom:8px}
+.lik-row{display:flex;gap:6px}
+.lik-row button{flex:1;padding:11px 0;border:1px solid var(--line2);border-radius:var(--r-sm);background:transparent;color:var(--gray1);font-family:var(--fb);font-size:15px;cursor:pointer}
+.lik-row button.on{border-color:var(--ice);background:var(--ice-bg);color:var(--ice2);font-weight:600}
+.lik-row button:focus-visible{outline:2px solid var(--ice2);outline-offset:2px}
+.lik-ends{display:flex;justify-content:space-between;font-size:11px;color:var(--gray2);margin-top:4px}
+
 /* chips */
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .chip{
@@ -100,7 +109,7 @@ body{
 <div class="wrap">
   <div class="brand">MOVISTAR ARENA</div>
   <div class="card">
-    <div class="progress" id="progress"><i class="on"></i><i></i><i></i><i></i></div>
+    <div class="progress" id="progress"><i class="on"></i><i></i><i></i><i></i><i></i></div>
 
     <div class="step on" id="step-1">
       <div class="step-label">Encuesta de beneficios</div>
@@ -115,7 +124,7 @@ body{
     </div>
 
     <div class="step" id="step-2">
-      <div class="step-label">Paso 2 de 4</div>
+      <div class="step-label">Paso 2 de 5</div>
       <div class="step-title">Tus beneficios</div>
       <div class="step-sub">Contanos si usás cada uno y cómo lo calificás.</div>
       <div id="lista-beneficios"></div>
@@ -125,7 +134,7 @@ body{
     </div>
 
     <div class="step" id="step-3">
-      <div class="step-label">Paso 3 de 4</div>
+      <div class="step-label">Paso 3 de 5</div>
       <div class="step-title">Tus favoritos</div>
       <div class="step-sub">Elegí hasta 3 beneficios que más valorás.</div>
       <div class="chips" id="chips-favoritos"></div>
@@ -135,20 +144,38 @@ body{
     </div>
 
     <div class="step" id="step-4">
-      <div class="step-label">Paso 4 de 4</div>
-      <div class="step-title">¿Qué te gustaría tener?</div>
-      <div class="step-sub">Proponé beneficios nuevos. Todo es opcional.</div>
-      <div class="chips" id="chips-categorias"></div>
-      <div class="field">
-        <label for="input-propuesta">Tu propuesta</label>
-        <textarea id="input-propuesta" maxlength="1000" placeholder="Por ejemplo: descuentos en una cadena de farmacias…"></textarea>
-      </div>
+      <div class="step-label">Paso 4 de 5</div>
+      <div class="step-title">Conocimiento</div>
+      <div class="step-sub">¿Qué tan de acuerdo estás? 1 = nada de acuerdo, 5 = totalmente de acuerdo.</div>
+      <div id="lista-conocimiento"></div>
       <div class="alert" id="err-4" role="alert"></div>
-      <button class="btn btn-primary" id="btn-4">Enviar encuesta</button>
+      <button class="btn btn-primary" id="btn-4">Continuar</button>
       <button class="btn btn-outline" data-volver="3">Volver</button>
     </div>
 
     <div class="step" id="step-5">
+      <div class="step-label">Paso 5 de 5</div>
+      <div class="step-title">¿Qué te gustaría tener?</div>
+      <div class="step-sub">Proponé beneficios nuevos y contanos qué mejorarías. Todo es opcional.</div>
+      <div class="chips" id="chips-categorias"></div>
+      <div class="field">
+        <label for="input-propuesta">Un beneficio nuevo que te gustaría</label>
+        <textarea id="input-propuesta" maxlength="1000" placeholder="Por ejemplo: descuentos en una cadena de farmacias…"></textarea>
+      </div>
+      <div class="field">
+        <label for="input-prescindible">Un beneficio que te sirve poco o reemplazarías</label>
+        <textarea id="input-prescindible" maxlength="1000"></textarea>
+      </div>
+      <div class="field">
+        <label for="input-comentarios">Comentarios para mejorar la comunicación o el acceso</label>
+        <textarea id="input-comentarios" maxlength="1000"></textarea>
+      </div>
+      <div class="alert" id="err-5" role="alert"></div>
+      <button class="btn btn-primary" id="btn-5">Enviar encuesta</button>
+      <button class="btn btn-outline" data-volver="4">Volver</button>
+    </div>
+
+    <div class="step" id="step-6">
       <div class="success-wrap">
         <div class="success-ic">✓</div>
         <div class="success-title">¡Gracias!</div>
@@ -167,9 +194,12 @@ const L = window.EncuestaLogic;
 const estado = {
   mail: '',
   beneficios: Object.fromEntries(L.BENEFICIOS.map(b => [b.id, {}])),
+  conocimiento: {},
   favoritos: [],
   categorias: [],
   propuesta: '',
+  prescindible: '',
+  comentarios: '',
 };
 
 const $ = id => document.getElementById(id);
@@ -177,7 +207,7 @@ const $ = id => document.getElementById(id);
 function showStep(n) {
   document.querySelectorAll('.step').forEach(s => s.classList.remove('on'));
   $('step-' + n).classList.add('on');
-  document.querySelectorAll('#progress i').forEach((el, i) => el.classList.toggle('on', i < Math.min(n, 4)));
+  document.querySelectorAll('#progress i').forEach((el, i) => el.classList.toggle('on', i < Math.min(n, 5)));
   window.scrollTo({ top: 0 });
 }
 function showErr(id, msg) {
@@ -238,7 +268,26 @@ function renderFavoritos() {
   $('contador-favoritos').textContent = estado.favoritos.length + '/3 elegidos';
 }
 
-// ── Paso 4: categorías ──
+// ── Paso 4: conocimiento ──
+function renderConocimiento() {
+  const cont = $('lista-conocimiento');
+  cont.innerHTML = '';
+  L.PREGUNTAS_CONOCIMIENTO.forEach(q => {
+    const box = document.createElement('div');
+    box.className = 'lik';
+    box.innerHTML = `<div class="lik-q">${q.texto}</div>
+      <div class="lik-row" role="group" aria-label="${q.texto}">${[1, 2, 3, 4, 5].map(n =>
+        `<button type="button" data-n="${n}" aria-label="${n} de 5">${n}</button>`).join('')}</div>
+      <div class="lik-ends"><span>Nada de acuerdo</span><span>Totalmente</span></div>`;
+    box.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+      estado.conocimiento[q.id] = Number(btn.dataset.n);
+      box.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === btn));
+    }));
+    cont.appendChild(box);
+  });
+}
+
+// ── Paso 5: categorías ──
 function renderCategorias() {
   const cont = $('chips-categorias');
   cont.innerHTML = '';
@@ -269,32 +318,42 @@ $('input-mail').addEventListener('keydown', e => { if (e.key === 'Enter') $('btn
 
 $('btn-2').addEventListener('click', () => {
   clearErr('err-2');
-  const v = L.validarEstado(estado);
+  const v = L.validarBeneficios(estado);
   if (!v.ok) { showErr('err-2', v.error); return; }
   renderFavoritos();
   showStep(3);
 });
-$('btn-3').addEventListener('click', () => { renderCategorias(); showStep(4); });
+$('btn-3').addEventListener('click', () => showStep(4));
 
-$('btn-4').addEventListener('click', enviar);
+$('btn-4').addEventListener('click', () => {
+  clearErr('err-4');
+  const v = L.validarConocimiento(estado);
+  if (!v.ok) { showErr('err-4', v.error); return; }
+  renderCategorias();
+  showStep(5);
+});
+
+$('btn-5').addEventListener('click', enviar);
 document.querySelectorAll('[data-volver]').forEach(b =>
   b.addEventListener('click', () => showStep(Number(b.dataset.volver))));
 
 async function enviar() {
-  clearErr('err-4');
+  clearErr('err-5');
   estado.propuesta = $('input-propuesta').value;
+  estado.prescindible = $('input-prescindible').value;
+  estado.comentarios = $('input-comentarios').value;
   const v = L.validarEstado(estado);
-  if (!v.ok) { showErr('err-4', v.error); return; }
-  const btn = $('btn-4');
+  if (!v.ok) { showErr('err-5', v.error); return; }
+  const btn = $('btn-5');
   btn.disabled = true;
   btn.textContent = 'Enviando…';
   try {
     const r = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(L.construirPayload(estado)) });
     const res = await r.json();
-    if (!res.ok) { showErr('err-4', res.error || 'No pudimos guardar tus respuestas.'); return; }
-    showStep(5);
+    if (!res.ok) { showErr('err-5', res.error || 'No pudimos guardar tus respuestas.'); return; }
+    showStep(6);
   } catch (e) {
-    showErr('err-4', 'Error de conexión. Intentá de nuevo.');
+    showErr('err-5', 'Error de conexión. Intentá de nuevo.');
   } finally {
     btn.disabled = false;
     btn.textContent = 'Enviar encuesta';
@@ -302,6 +361,7 @@ async function enviar() {
 }
 
 renderBeneficios();
+renderConocimiento();
 </script>
 </body>
 </html>

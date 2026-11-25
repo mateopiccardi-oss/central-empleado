@@ -18,6 +18,12 @@
     { id: 'otros', nombre: 'Otros' },
   ];
 
+  const PREGUNTAS_CONOCIMIENTO = [
+    { id: 'conoce', texto: 'Conozco en detalle los beneficios que ofrece la empresa.' },
+    { id: 'claridad', texto: 'Sé cómo acceder a cada beneficio y la información es clara.' },
+    { id: 'proceso', texto: 'El proceso para usar los beneficios es simple y ágil.' },
+  ];
+
   const USOS = ['si', 'a_veces', 'no'];
   const MAIL_RE = /^[^@\s]+@movistararena\.com\.ar$/;
 
@@ -35,10 +41,7 @@
     return favs.concat(id);
   }
 
-  function validarEstado(estado) {
-    if (!mailValido(estado.mail)) {
-      return { ok: false, error: 'Usá tu mail @movistararena.com.ar.' };
-    }
+  function validarBeneficios(estado) {
     for (const b of BENEFICIOS) {
       const r = (estado.beneficios || {})[b.id];
       if (!r || !USOS.includes(r.uso)) {
@@ -51,23 +54,47 @@
     return { ok: true };
   }
 
+  function validarConocimiento(estado) {
+    for (const q of PREGUNTAS_CONOCIMIENTO) {
+      const v = (estado.conocimiento || {})[q.id];
+      if (!(Number.isInteger(v) && v >= 1 && v <= 5)) {
+        return { ok: false, error: 'Respondé todas las afirmaciones de 1 a 5.' };
+      }
+    }
+    return { ok: true };
+  }
+
+  function validarEstado(estado) {
+    if (!mailValido(estado.mail)) {
+      return { ok: false, error: 'Usá tu mail @movistararena.com.ar.' };
+    }
+    const b = validarBeneficios(estado);
+    return b.ok ? validarConocimiento(estado) : b;
+  }
+
   function construirPayload(estado) {
     const beneficios = {};
     for (const b of BENEFICIOS) {
       const r = estado.beneficios[b.id];
       beneficios[b.id] = { uso: r.uso, estrellas: r.uso === 'no' ? null : r.estrellas };
     }
+    const conocimiento = {};
+    for (const q of PREGUNTAS_CONOCIMIENTO) conocimiento[q.id] = estado.conocimiento[q.id];
+    const texto = t => String(t || '').trim().slice(0, 1000);
     return {
       action: 'enviar',
       mail: normalizarMail(estado.mail),
       beneficios,
+      conocimiento,
       favoritos: estado.favoritos.slice(),
       categorias: estado.categorias.slice(),
-      propuesta: String(estado.propuesta || '').trim().slice(0, 1000),
+      propuesta: texto(estado.propuesta),
+      prescindible: texto(estado.prescindible),
+      comentarios: texto(estado.comentarios),
     };
   }
 
-  const api = { BENEFICIOS, CATEGORIAS, normalizarMail, mailValido, toggleFavorito, validarEstado, construirPayload };
+  const api = { BENEFICIOS, CATEGORIAS, PREGUNTAS_CONOCIMIENTO, normalizarMail, mailValido, toggleFavorito, validarBeneficios, validarConocimiento, validarEstado, construirPayload };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.EncuestaLogic = api;
 })(typeof window !== 'undefined' ? window : this);
