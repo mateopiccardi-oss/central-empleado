@@ -178,7 +178,7 @@ h2.title{font-size:30px;margin-bottom:8px}
     <!-- 2: todos los beneficios, de arriba para abajo -->
     <section class="step" id="step-2">
       <h2 class="title">Tus beneficios</h2>
-      <p class="lead">Para cada uno, contanos si lo usás y calificalo del 1 al 10.</p>
+      <p class="lead">Para cada uno, contanos si lo usás y calificá su calidad del 1 al 10.</p>
       <p class="respondidos" id="respondidos" aria-live="polite"></p>
       <div id="ben-list"></div>
       <div class="alert" id="err-2" role="alert"></div>
@@ -327,8 +327,8 @@ function renderBeneficios() {
       <div class="seg3" role="radiogroup" aria-label="¿Usás ${b.nombre}?">${usos.map(([v, t]) =>
         `<button type="button" role="radio" data-uso="${v}" aria-checked="${r.uso === v}">${t}</button>`).join('')}</div>
       <div class="score" hidden>
-        <div class="readout"><span class="num">–</span><span class="word">Tocá un número del 1 al 10</span></div>
-        <div class="meter" role="radiogroup" aria-label="Calificación de ${b.nombre}, de 1 a 10">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n =>
+        <div class="readout"><span class="num">–</span><span class="word">¿Qué tan buena es la calidad? Tocá un número del 1 al 10</span></div>
+        <div class="meter" role="radiogroup" aria-label="Calidad de ${b.nombre}, de 1 a 10">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n =>
           `<button type="button" role="radio" data-n="${n}" style="--i:${n}" aria-label="${n} de 10"><span>${n}</span></button>`).join('')}</div>
         <div class="ends"><span>Muy malo</span><span>Excelente</span></div>
       </div>`;
@@ -338,7 +338,7 @@ function renderBeneficios() {
       const n = r.calificacion || 0;
       num.textContent = n || '–';
       num.classList.toggle('set', !!n);
-      word.textContent = n ? PALABRAS[n] : 'Tocá un número del 1 al 10';
+      word.textContent = n ? PALABRAS[n] : '¿Qué tan buena es la calidad? Tocá un número del 1 al 10';
       paintMeter(meter, n);
       score.hidden = !r.uso || r.uso === 'no';
       const ok = completo(r);
