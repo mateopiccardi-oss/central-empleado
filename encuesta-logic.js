@@ -17,7 +17,7 @@
     { id: 'proceso', texto: 'El proceso para usar los beneficios es simple y ágil.' },
   ];
 
-  const USOS = ['si', 'a_veces', 'no'];
+  const USOS = ['si', 'no'];
   const MAIL_RE = /^[^@\s]+@movistararena\.com\.ar$/;
 
   function normalizarMail(s) {

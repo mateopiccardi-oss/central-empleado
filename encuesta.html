@@ -86,7 +86,7 @@ h2.title{font-size:30px;margin-bottom:8px}
 .ben-desc{color:var(--mid);font-size:14px;margin-top:3px}
 .q{font-weight:600;font-size:15px;margin-bottom:9px}
 
-.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:24px}
+.seg3{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:24px}
 .seg3 button{min-height:52px;border-radius:var(--rsm);border:1px solid var(--b2);background:var(--s2);font-size:16px;font-weight:500;cursor:pointer;color:var(--mid)}
 .seg3 button[aria-checked="true"]{border-color:var(--ice);background:var(--ice-soft);color:var(--white);font-weight:600}
 
@@ -316,7 +316,7 @@ function actualizarRespondidos() {
 function renderBeneficios() {
   const lista = $('ben-list');
   lista.innerHTML = '';
-  const usos = [['si', 'Sí'], ['a_veces', 'A veces'], ['no', 'No']];
+  const usos = [['si', 'Sí'], ['no', 'No']];
   L.BENEFICIOS.forEach(b => {
     const r = estado.beneficios[b.id];
     const card = document.createElement('article');

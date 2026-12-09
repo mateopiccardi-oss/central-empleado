@@ -48,7 +48,7 @@ test('validarEstado exige calificacion si lo usa', () => {
 test('validarEstado rechaza calificacion fuera de rango o no enteras', () => {
   for (const est of [11, 0, 2.5]) {
     const e = estadoBase();
-    e.beneficios.samshop = { uso: 'a_veces', calificacion: est };
+    e.beneficios.samshop = { uso: 'si', calificacion: est };
     assert.strictEqual(L.validarEstado(e).ok, false, String(est));
   }
 });
@@ -134,7 +134,7 @@ test('validarBeneficio valida un solo beneficio y nombra cual falta', () => {
   const sinUso = L.validarBeneficio({}, 'Samshop');
   assert.strictEqual(sinUso.ok, false);
   assert.match(sinUso.error, /Samshop/);
-  const sinNota = L.validarBeneficio({ uso: 'a_veces' }, 'Motorola');
+  const sinNota = L.validarBeneficio({ uso: 'si' }, 'Motorola');
   assert.strictEqual(sinNota.ok, false);
   assert.match(sinNota.error, /Motorola/);
   assert.strictEqual(L.validarBeneficio({ uso: 'si', calificacion: 11 }, 'Motorola').ok, false);
