@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Encuesta de beneficios — Movistar Arena</title>
+<meta name="theme-color" content="#050D1A">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#050D1A;--s1:#0A1628;--s2:#0F1E35;--s3:#162845;
+  --b1:rgba(255,255,255,0.07);--b2:rgba(255,255,255,0.14);
+  --white:#EDF2FF;--mid:#8496B2;--dim:#3D526C;
+  --ice:#00C8F5;--ice-soft:rgba(0,200,245,0.12);
+  --green:#00D98A;--red:#FF5470;
+  --r:14px;--rsm:10px;
+  --fd:'Barlow Condensed',sans-serif;--fb:'Barlow',sans-serif;
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);color:var(--white);font-family:var(--fb);font-size:16px;line-height:1.45;
+  min-height:100vh;
+  background-image:
+    radial-gradient(ellipse 80% 40% at 50% -5%,rgba(0,200,245,0.13),transparent 70%),
+    radial-gradient(ellipse 60% 30% at 100% 100%,rgba(0,90,200,0.10),transparent 70%);
+  background-repeat:no-repeat;
+}
+button{font-family:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+
+.app{max-width:480px;margin:0 auto;padding:22px 16px 40px}
+.top{display:flex;justify-content:center;margin-bottom:22px}
+.top img{height:30px;width:auto;display:block}
+
+/* progreso */
+.prog{margin-bottom:14px}
+.prog-track{display:flex;gap:5px}
+.prog-track i{flex:1;height:3px;border-radius:2px;background:var(--s3);transition:background .25s}
+.prog-track i.on{background:var(--ice)}
+.prog-text{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--mid)}
+
+/* tarjeta contenedora */
+.card{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:24px 20px 20px}
+.step{display:none}
+.step.on{display:block}
+h1,h2.title{font-family:var(--fd);font-weight:700;text-transform:uppercase;letter-spacing:.5px;line-height:1.02}
+h1{font-size:44px;margin-bottom:12px}
+h2.title{font-size:30px;margin-bottom:8px}
+.lead{color:var(--mid);font-size:15px;margin-bottom:20px;max-width:38ch}
+.note{color:var(--mid);font-size:13px;margin:10px 0 18px}
+
+/* campos */
+.field{margin-bottom:16px}
+.field label{display:block;font-size:14px;color:var(--white);font-weight:500;margin-bottom:6px}
+.field .hint{display:block;font-size:13px;color:var(--mid);font-weight:400;margin-top:2px}
+.field input,.field textarea{
+  width:100%;background:var(--s2);border:1px solid var(--b2);border-radius:var(--rsm);
+  color:var(--white);font-family:var(--fb);font-size:16px;padding:13px 14px;
+}
+.field input::placeholder,.field textarea::placeholder{color:var(--dim)}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--ice);box-shadow:0 0 0 3px var(--ice-soft)}
+.field textarea{min-height:92px;resize:vertical}
+
+/* botones */
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;padding:0 18px;border-radius:var(--rsm);cursor:pointer;font-size:16px;font-weight:600;border:1px solid transparent}
+.btn-primary{background:var(--ice);color:#021019}
+.btn-primary:hover{background:#33d4f8}
+.btn-primary:disabled{opacity:.45;cursor:not-allowed}
+.btn-ghost{background:transparent;border-color:var(--b2);color:var(--mid)}
+.btn-ghost:hover{color:var(--white);border-color:rgba(255,255,255,.28)}
+.nav{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:6px}
+.nav.solo{grid-template-columns:1fr}
+
+.alert{display:none;padding:11px 14px;border-radius:var(--rsm);font-size:14px;margin:0 0 12px;background:rgba(255,84,112,.1);border:1px solid rgba(255,84,112,.35);color:#FF8DA1}
+.alert.show{display:block}
+
+/* beneficio de a uno */
+.ben-head{display:flex;gap:14px;align-items:center;margin-bottom:22px}
+.tile{flex:none;width:84px;height:62px;border-radius:var(--rsm);background:#fff;display:flex;align-items:center;justify-content:center;padding:9px}
+.tile img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.ben-name{font-family:var(--fd);font-weight:700;font-size:28px;text-transform:uppercase;letter-spacing:.4px;line-height:1.02}
+.ben-desc{color:var(--mid);font-size:14px;margin-top:3px}
+.q{font-weight:600;font-size:15px;margin-bottom:9px}
+
+.seg3{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:24px}
+.seg3 button{min-height:52px;border-radius:var(--rsm);border:1px solid var(--b2);background:var(--s2);font-size:16px;font-weight:500;cursor:pointer;color:var(--mid)}
+.seg3 button[aria-checked="true"]{border-color:var(--ice);background:var(--ice-soft);color:var(--white);font-weight:600}
+
+/* marcador: numero grande + medidor de segmentos */
+.score[hidden]{display:none}
+.readout{display:flex;align-items:baseline;gap:12px;margin-bottom:10px;min-height:64px}
+.readout .num{font-family:var(--fd);font-weight:800;font-size:68px;line-height:.9;color:var(--dim);min-width:1.1ch}
+.readout .num.set{color:var(--ice);text-shadow:0 0 28px rgba(0,200,245,.45)}
+.readout .word{font-size:15px;color:var(--mid)}
+.meter{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.meter button{height:58px;border-radius:5px;border:0;cursor:pointer;background:var(--s3);position:relative;padding:0;transition:background .15s,box-shadow .15s}
+.meter button span{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:12px;font-weight:600;color:var(--mid)}
+.meter button.fill{background:rgba(0,200,245,calc(.28 + var(--i) * .072))}
+.meter button.fill span{color:var(--white)}
+.meter button.cur{background:var(--ice);box-shadow:0 0 18px rgba(0,200,245,.55)}
+.meter button.cur span{color:#021019}
+.meter.small{grid-template-columns:repeat(5,1fr)}
+.meter.small button{height:50px}
+.meter.small button span{font-size:15px;bottom:auto;top:50%;transform:translateY(-50%)}
+.meter.small button.fill{background:rgba(0,200,245,calc(.3 + var(--i) * .12))}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mid);margin-top:6px}
+.bcard{border:1px solid var(--b1);background:var(--s2);border-radius:var(--rsm);padding:16px;margin-bottom:12px;scroll-margin-top:16px}
+.bcard.ok{border-color:rgba(0,200,245,.4)}
+.bcard.bad{border-color:rgba(255,84,112,.7)}
+.bcard .ben-head{margin-bottom:14px}
+.bcard .tile{width:68px;height:52px;padding:7px}
+.bcard .ben-name{font-size:23px}
+.bcard .seg3{margin-bottom:0;gap:6px}
+.bcard .seg3 button{min-height:46px;background:var(--s1)}
+.bcard .score{margin-top:16px}
+.bcard .readout{min-height:46px;margin-bottom:8px}
+.bcard .readout .num{font-size:46px}
+.bcard .meter button{height:48px}
+.respondidos{font-size:14px;color:var(--mid);margin:0 0 14px}
+
+/* favoritos */
+.favs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.fav{position:relative;border:1px solid var(--b2);background:var(--s2);border-radius:var(--rsm);padding:10px 10px 11px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:9px}
+.fav .tile{width:100%;height:50px}
+.fav .nm{font-size:14px;font-weight:500;line-height:1.2}
+.fav[aria-pressed="true"]{border-color:var(--ice);background:var(--ice-soft)}
+.fav .chk{position:absolute;top:7px;right:7px;width:22px;height:22px;border-radius:50%;background:var(--ice);color:#021019;font-size:13px;font-weight:700;display:none;align-items:center;justify-content:center}
+.fav[aria-pressed="true"] .chk{display:flex}
+.counter{font-size:14px;color:var(--mid);margin-bottom:18px}
+
+/* conocimiento */
+.lik{margin-bottom:22px}
+.lik .q{font-weight:500;line-height:1.35}
+
+/* gracias */
+.thanks{text-align:center;padding:14px 0 6px}
+.thanks .ic{width:68px;height:68px;border-radius:50%;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;background:rgba(0,217,138,.1);border:1px solid rgba(0,217,138,.4);color:var(--green);font-size:30px}
+.thanks h2{color:var(--green)}
+.thanks p{color:var(--mid);font-size:15px;max-width:34ch;margin:0 auto}
+
+.foot{text-align:center;margin-top:20px;font-size:12px;color:var(--dim)}
+
+@media (min-width:520px){
+  .app{padding-top:44px}
+  .card{padding:30px 28px 26px}
+  h1{font-size:52px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><img src="encuesta-img/logo-arena.png" alt="Movistar Arena"></div>
+
+  <div class="prog" id="prog" hidden>
+    <div class="prog-track" id="prog-track"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="prog-text"><span id="prog-name"></span><span id="prog-n"></span></div>
+  </div>
+
+  <main class="card">
+    <!-- 1: mail -->
+    <section class="step on" id="step-1">
+      <h1>Contanos qué pensás de tus beneficios</h1>
+      <p class="lead">Son 5 pasos y lleva unos 3 minutos. Con tus respuestas decidimos qué mantener, qué mejorar y qué sumar.</p>
+      <div class="alert" id="err-1" role="alert"></div>
+      <div class="field">
+        <label for="input-mail">Tu mail de Movistar Arena</label>
+        <input type="email" id="input-mail" placeholder="nombre@movistararena.com.ar" autocomplete="email" inputmode="email">
+      </div>
+      <button class="btn btn-primary" id="btn-1">Empezar</button>
+      <p class="note">Usamos tu mail para que cada persona responda una vez. Si querés cambiar tus respuestas, volvé a completar la encuesta con el mismo mail.</p>
+    </section>
+
+    <!-- 2: todos los beneficios, de arriba para abajo -->
+    <section class="step" id="step-2">
+      <h2 class="title">Tus beneficios</h2>
+      <p class="lead">Para cada uno, contanos si lo usás y calificá su calidad del 1 al 10.</p>
+      <p class="respondidos" id="respondidos" aria-live="polite"></p>
+      <div id="ben-list"></div>
+      <div class="alert" id="err-2" role="alert"></div>
+      <div class="nav">
+        <button class="btn btn-ghost" data-volver="1">Volver</button>
+        <button class="btn btn-primary" id="ben-next">Continuar</button>
+      </div>
+    </section>
+
+    <!-- 3: favoritos -->
+    <section class="step" id="step-3">
+      <h2 class="title">Tus favoritos</h2>
+      <p class="lead">Tocá los 3 beneficios que más valorás.</p>
+      <div class="favs" id="favs"></div>
+      <div class="counter" id="contador-favoritos"></div>
+      <div class="nav">
+        <button class="btn btn-ghost" data-volver="2">Anterior</button>
+        <button class="btn btn-primary" id="btn-3">Siguiente</button>
+      </div>
+    </section>
+
+    <!-- 4: conocimiento -->
+    <section class="step" id="step-4">
+      <h2 class="title">Cuánto conocés</h2>
+      <p class="lead">Decinos qué tan de acuerdo estás con cada frase.</p>
+      <div id="lista-conocimiento"></div>
+      <div class="alert" id="err-4" role="alert"></div>
+      <div class="nav">
+        <button class="btn btn-ghost" data-volver="3">Anterior</button>
+        <button class="btn btn-primary" id="btn-4">Siguiente</button>
+      </div>
+    </section>
+
+    <!-- 5: opinión -->
+    <section class="step" id="step-5">
+      <h2 class="title">Queremos conocer tu opinión</h2>
+      <p class="lead">Contanos en tus palabras. Podés dejar en blanco lo que no quieras responder.</p>
+      <div class="field">
+        <label for="input-agregar">¿Qué beneficio te gustaría que agreguemos?</label>
+        <textarea id="input-agregar" maxlength="1000" placeholder="Por ejemplo: descuentos en farmacias"></textarea>
+      </div>
+      <div class="field">
+        <label for="input-sacar">¿Cuál sacarías?</label>
+        <textarea id="input-sacar" maxlength="1000"></textarea>
+      </div>
+      <div class="field">
+        <label for="input-modificar">¿Cuál modificarías y cómo?</label>
+        <textarea id="input-modificar" maxlength="1000"></textarea>
+      </div>
+      <div class="alert" id="err-5" role="alert"></div>
+      <div class="nav">
+        <button class="btn btn-ghost" data-volver="4">Anterior</button>
+        <button class="btn btn-primary" id="btn-5">Enviar encuesta</button>
+      </div>
+    </section>
+
+    <!-- 6: gracias -->
+    <section class="step" id="step-6">
+      <div class="thanks">
+        <div class="ic" aria-hidden="true">✓</div>
+        <h2 class="title">Gracias</h2>
+        <p>Recibimos tus respuestas. Si querés cambiarlas, completá la encuesta de nuevo con el mismo mail.</p>
+      </div>
+    </section>
+  </main>
+
+  <p class="foot">Movistar Arena · Recursos Humanos</p>
+</div>
+
+<script src="encuesta-logic.js"></script>
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwTAS3Fhq9StJ4cRVLUg4Sm8qhCI-n--Y5GJIy8UFm5yPqB4OSH8HZifUwa3dOFwFfX/exec";
+const L = window.EncuestaLogic;
+
+const META = {
+  'social-lunch':    { img: 'social-lunch.png',    desc: 'Viandas en la oficina. Pedís desde la app.' },
+  'samshop':         { img: 'samshop.png',         desc: 'Descuentos exclusivos en Samsung y envíos gratis.' },
+  'club-beneficios': { img: 'club-beneficios.png', desc: 'Hasta 50% off en primeras marcas.' },
+  'arcor':           { img: 'arcor.png',           desc: '20% de descuento acumulable en toda la web.' },
+  'molinos':         { img: 'molinos.png',         desc: 'Precios diferenciados en Molinos y bodegas.' },
+  'sportclub':       { img: 'sportclub.png',       desc: '85% subsidiado. Online y Nutrición gratis.' },
+  'motorola':        { img: 'motorola.png',        desc: 'Descuentos exclusivos en productos.' },
+  'prepaga':          { icon: 'cruz',    desc: 'Cobertura médica para empleados.' },
+  'eventos-shows':    { icon: 'estrella', desc: 'Acceso gratis a los shows y sorteo de entradas.' },
+};
+const PASOS = ['Tu mail', 'Beneficios', 'Favoritos', 'Conocimiento', 'Opinión'];
+const PALABRAS = ['', 'Muy malo', 'Muy malo', 'Malo', 'Malo', 'Regular', 'Bueno', 'Bueno', 'Muy bueno', 'Muy bueno', 'Excelente'];
+
+const estado = {
+  mail: '',
+  beneficios: Object.fromEntries(L.BENEFICIOS.map(b => [b.id, {}])),
+  conocimiento: {},
+  favoritos: [],
+  agregar: '',
+  sacar: '',
+  modificar: '',
+};
+
+const $ = id => document.getElementById(id);
+const ICONOS = {
+  cruz: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
+  estrella: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+};
+const tile = id => META[id].img
+  ? `<div class="tile"><img src="encuesta-img/${META[id].img}" alt=""></div>`
+  : `<div class="tile"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#0A1628" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICONOS[META[id].icon]}</svg></div>`;
+
+function showStep(n) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('on'));
+  $('step-' + n).classList.add('on');
+  const prog = $('prog');
+  prog.hidden = n === 1 || n === 6;
+  document.querySelectorAll('#prog-track i').forEach((el, i) => el.classList.toggle('on', i < n));
+  $('prog-name').textContent = PASOS[n - 1] || '';
+  $('prog-n').textContent = n + ' de 5';
+  window.scrollTo({ top: 0 });
+}
+function showErr(id, msg) { const el = $(id); el.textContent = msg; el.classList.add('show'); }
+function clearErr(id) { $(id).classList.remove('show'); }
+
+/* ── Paso 2: todos los beneficios en una lista ── */
+function paintMeter(meter, n) {
+  meter.querySelectorAll('button').forEach(btn => {
+    const v = Number(btn.dataset.n);
+    btn.classList.toggle('fill', v <= n);
+    btn.classList.toggle('cur', v === n);
+    btn.setAttribute('aria-checked', v === n);
+  });
+}
+const completo = r => L.validarBeneficio(r, '').ok;
+function actualizarRespondidos() {
+  const n = L.BENEFICIOS.filter(b => completo(estado.beneficios[b.id])).length;
+  $('respondidos').textContent = 'Respondiste ' + n + ' de ' + L.BENEFICIOS.length;
+}
+function renderBeneficios() {
+  const lista = $('ben-list');
+  lista.innerHTML = '';
+  const usos = [['si', 'Sí'], ['no', 'No']];
+  L.BENEFICIOS.forEach(b => {
+    const r = estado.beneficios[b.id];
+    const card = document.createElement('article');
+    card.className = 'bcard';
+    card.id = 'bc-' + b.id;
+    card.innerHTML = `
+      <div class="ben-head">${tile(b.id)}<div><h3 class="ben-name">${b.nombre}</h3><p class="ben-desc">${META[b.id].desc}</p></div></div>
+      <div class="seg3" role="radiogroup" aria-label="¿Usás ${b.nombre}?">${usos.map(([v, t]) =>
+        `<button type="button" role="radio" data-uso="${v}" aria-checked="${r.uso === v}">${t}</button>`).join('')}</div>
+      <div class="score" hidden>
+        <div class="readout"><span class="num">–</span><span class="word">¿Qué tan buena es la calidad? Tocá un número del 1 al 10</span></div>
+        <div class="meter" role="radiogroup" aria-label="Calidad de ${b.nombre}, de 1 a 10">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n =>
+          `<button type="button" role="radio" data-n="${n}" style="--i:${n}" aria-label="${n} de 10"><span>${n}</span></button>`).join('')}</div>
+        <div class="ends"><span>Muy malo</span><span>Excelente</span></div>
+      </div>`;
+    const score = card.querySelector('.score'), meter = card.querySelector('.meter');
+    const num = card.querySelector('.num'), word = card.querySelector('.word');
+    const refrescar = () => {
+      const n = r.calificacion || 0;
+      num.textContent = n || '–';
+      num.classList.toggle('set', !!n);
+      word.textContent = n ? PALABRAS[n] : '¿Qué tan buena es la calidad? Tocá un número del 1 al 10';
+      paintMeter(meter, n);
+      score.hidden = !r.uso || r.uso === 'no';
+      const ok = completo(r);
+      card.classList.toggle('ok', ok);
+      if (ok) card.classList.remove('bad');
+      actualizarRespondidos();
+    };
+    card.querySelectorAll('[data-uso]').forEach(btn => btn.addEventListener('click', () => {
+      r.uso = btn.dataset.uso;
+      if (r.uso === 'no') delete r.calificacion;
+      card.querySelectorAll('[data-uso]').forEach(x => x.setAttribute('aria-checked', x === btn));
+      clearErr('err-2');
+      refrescar();
+    }));
+    meter.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+      r.calificacion = Number(btn.dataset.n);
+      clearErr('err-2');
+      refrescar();
+    }));
+    lista.appendChild(card);
+    refrescar();
+  });
+}
+$('ben-next').addEventListener('click', () => {
+  clearErr('err-2');
+  const v = L.validarBeneficios(estado);
+  if (!v.ok) {
+    showErr('err-2', v.error);
+    const card = $('bc-' + v.id);
+    card.classList.add('bad');
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  renderFavoritos();
+  showStep(3);
+});
+
+/* ── Paso 3: favoritos ── */
+function renderFavoritos() {
+  $('favs').innerHTML = '';
+  L.BENEFICIOS.forEach(b => {
+    const on = estado.favoritos.includes(b.id);
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'fav';
+    el.setAttribute('aria-pressed', on);
+    el.innerHTML = `${tile(b.id)}<span class="nm">${b.nombre}</span><span class="chk" aria-hidden="true">✓</span>`;
+    el.addEventListener('click', () => { estado.favoritos = L.toggleFavorito(estado.favoritos, b.id); renderFavoritos(); });
+    $('favs').appendChild(el);
+  });
+  $('contador-favoritos').textContent = estado.favoritos.length + ' de 3 elegidos';
+}
+
+/* ── Paso 4: conocimiento ── */
+function renderConocimiento() {
+  const cont = $('lista-conocimiento');
+  cont.innerHTML = '';
+  L.PREGUNTAS_CONOCIMIENTO.forEach(q => {
+    const box = document.createElement('div');
+    box.className = 'lik';
+    box.innerHTML = `<div class="q" id="lq-${q.id}">${q.texto}</div>
+      <div class="meter small" role="radiogroup" aria-labelledby="lq-${q.id}">${[1, 2, 3, 4, 5].map(n =>
+        `<button type="button" role="radio" data-n="${n}" style="--i:${n}" aria-label="${n} de 5"><span>${n}</span></button>`).join('')}</div>
+      <div class="ends"><span>Nada de acuerdo</span><span>Totalmente de acuerdo</span></div>`;
+    const meter = box.querySelector('.meter');
+    box.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+      estado.conocimiento[q.id] = Number(btn.dataset.n);
+      paintMeter(meter, estado.conocimiento[q.id]);
+      clearErr('err-4');
+    }));
+    cont.appendChild(box);
+  });
+}
+
+/* ── Navegación ── */
+$('btn-1').addEventListener('click', () => {
+  clearErr('err-1');
+  if (!L.mailValido($('input-mail').value)) { showErr('err-1', 'Usá tu mail @movistararena.com.ar.'); return; }
+  estado.mail = $('input-mail').value;
+  showStep(2);
+});
+$('input-mail').addEventListener('keydown', e => { if (e.key === 'Enter') $('btn-1').click(); });
+
+$('btn-3').addEventListener('click', () => showStep(4));
+
+$('btn-4').addEventListener('click', () => {
+  clearErr('err-4');
+  const v = L.validarConocimiento(estado);
+  if (!v.ok) { showErr('err-4', v.error); return; }
+  showStep(5);
+});
+
+$('btn-5').addEventListener('click', enviar);
+document.querySelectorAll('[data-volver]').forEach(b =>
+  b.addEventListener('click', () => showStep(Number(b.dataset.volver))));
+
+async function enviar() {
+  clearErr('err-5');
+  estado.agregar = $('input-agregar').value;
+  estado.sacar = $('input-sacar').value;
+  estado.modificar = $('input-modificar').value;
+  const v = L.validarEstado(estado);
+  if (!v.ok) { showErr('err-5', v.error); return; }
+  const btn = $('btn-5');
+  btn.disabled = true;
+  btn.textContent = 'Enviando…';
+  try {
+    const r = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(L.construirPayload(estado)) });
+    const res = await r.json();
+    if (!res.ok) { showErr('err-5', res.error || 'No pudimos guardar tus respuestas. Intentá de nuevo.'); return; }
+    showStep(6);
+  } catch (e) {
+    showErr('err-5', 'No pudimos enviar tus respuestas. Revisá tu conexión e intentá de nuevo.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Enviar encuesta';
+  }
+}
+
+renderBeneficios();
+renderConocimiento();
+</script>
+</body>
+</html>

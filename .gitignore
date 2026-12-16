@@ -1,0 +1,5 @@
+# Local Netlify folder
+.netlify
+
+# Archivos temporales de bloqueo de Office
+~$*
